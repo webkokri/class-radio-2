@@ -1,0 +1,18 @@
+{
+  "name": "classic1220-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Classic 1220 Studio: API + admin backend (plain Node.js, SQLite locally / MySQL in production)",
+  "scripts": {
+    "dev": "node --watch --env-file=.env server.mjs",
+    "start": "node server.cjs",
+    "seed": "node --env-file=.env scripts/seed.mjs",
+    "create-admin": "node --env-file=.env scripts/create-admin.mjs"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "mysql2": "^3.24.6"
+  },
+  "engines": { "node": ">=20" }
+}

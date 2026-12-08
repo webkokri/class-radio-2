@@ -2,7 +2,7 @@
 // Images: put files in /public/images and set the `image` paths below.
 // Missing images fall back to the gradient artwork automatically.
 
-export const STATION = {
+export let STATION = {
   name: 'Classic 1220 AM',
   callSign: 'CFAJ',
   tagline: 'Hometown Radio',
@@ -29,7 +29,7 @@ export const STATION = {
   },
 };
 
-export const NAV = [
+export let NAV = [
   { label: 'On Air', href: '/on-air' },
   { label: 'Hosts', href: '/hosts' },
   { label: 'About Us', href: '/about-us' },
@@ -38,7 +38,7 @@ export const NAV = [
   { label: 'Contact', href: '/contact' },
 ];
 
-export const SHOWS = {
+export let SHOWS = {
   weekdays: [
     {
       slug: 'morning-wake-up-call',
@@ -110,7 +110,7 @@ export const SHOWS = {
   comingSoon: 'Ella Mack Smart Living Show',
 };
 
-export const STORY = [
+export let STORY = [
   {
     year: '1967',
     title: '1220 CHSC goes on air',
@@ -124,12 +124,12 @@ export const STORY = [
   },
 ];
 
-export const TRIBUTE = {
+export let TRIBUTE = {
   name: 'John Larocque, "The Mayor of the Morning"',
   text: "A tireless supporter of St. Catharines, seen at hundreds of events each year. Rotary Paul Harris Fellow, Canada 125 Medal (1993), St. Catharines Citizen of the Year (1997) and Queen's Golden Jubilee Medal (2003). Classic 1220 proudly carries his legacy, and that of 1220 CHSC.",
 };
 
-export const HOSTS = [
+export let HOSTS = [
   { name: 'Tony Stuart', show: 'Morning Wake Up Call · 8 Days This Week', image: '/images/tony-stuart.jpg' },
   { name: 'Ella Mack', show: 'Weekdays 3–6 PM', image: '/images/ella.jpeg' },
   { name: 'Rob McConnell', show: "The 'X' Zone", image: '/images/hosts/rob-mcconnell.jpg' },
@@ -140,7 +140,7 @@ export const HOSTS = [
   { name: 'Allnight Esquire', show: 'Old School Dance', image: '/images/old-school-dance.png' },
 ];
 
-export const AD_POINTS = [
+export let AD_POINTS = [
   {
     title: 'Reach buyers at the right time',
     text: 'Radio regularly reaches consumers within two hours of their largest purchase of the day — in-store or online.',
@@ -153,7 +153,7 @@ export const AD_POINTS = [
   },
 ];
 
-export const CAREERS = [
+export let CAREERS = [
   {
     title: 'Sales Team Member',
     text: 'Join a dynamic sales team where your passion for broadcasting meets innovation, creativity and community.',
@@ -187,10 +187,11 @@ export const SHOW_EXTRAS = {
   musicology: { email: 'MusicologyAM@radiologist.net' },
 };
 
-export const ALL_SHOWS = [...SHOWS.weekdays, ...SHOWS.weekends].map((s) => ({ ...s, bio: SHOW_BIOS[s.slug], ...SHOW_EXTRAS[s.slug] }));
+export let ALL_SHOWS = [...SHOWS.weekdays, ...SHOWS.weekends].map((s) => ({ ...s, bio: SHOW_BIOS[s.slug], ...SHOW_EXTRAS[s.slug] }));
+// (published CMS content replaces these values at start-up — see applyStation below)
 export const getShow = (slug) => ALL_SHOWS.find((s) => s.slug === slug);
 
-export const HOST_SHOW_SLUG = {
+export let HOST_SHOW_SLUG = {
   'Tony Stuart': 'morning-wake-up-call',
   'Ella Mack': 'ella-mack',
   'Rob McConnell': 'x-zone-radio',
@@ -207,21 +208,21 @@ export const EXTERNAL = {
   seawayBridges: 'https://greatlakes-seaway.com/en/recreational-boating/bridge-status/',
 };
 
-export const TRAFFIC = [
+export let TRAFFIC = [
   { title: 'Niagara Falls bridges', image: '/images/traffic-niagara.webp', href: EXTERNAL.niagaraBridges },
   { title: 'St. Lawrence Seaway bridge status', image: '/images/traffic-seaway.webp', href: EXTERNAL.seawayBridges },
 ];
 
-export const SPONSORS = [
+export let SPONSORS = [
   { name: 'CheckSite Websites & SEO', image: '/images/checksite.png', href: 'https://checksite.ca' },
   { name: 'Immigration & Visa Consulting', image: '/images/icc.png', href: 'https://iccimmigration.ca/' },
   { name: 'ITC School', image: '/images/itcschool.png', href: 'https://ictschools.com/' },
   { name: 'Little Peter and the Elegants', image: '/images/little-peter.png', href: 'https://www.littlepeterandtheelegants.com/' },
 ];
 
-export const BUMPERS = ['/images/bumper-1.png', '/images/bumper-2.png', '/images/bumper-3.png', '/images/bumper-4.png'];
+export let BUMPERS = ['/images/bumper-1.png', '/images/bumper-2.png', '/images/bumper-3.png', '/images/bumper-4.png'];
 
-export const ABOUT_HISTORY = [
+export let ABOUT_HISTORY = [
   'Classic 1220 CFAJ AM serves St. Catharines, Thorold and the surrounding area in the beautiful Niagara Region.',
   'Our predecessor, 1220 CHSC, was founded by Robert (Bob) Redmond on Queenston Street in St. Catharines and operated from 1967 to 2010. For over four decades it was home to a “who’s who” of Niagara radio personalities and staff.',
   'Classic 1220 brings hometown radio back to 1220 AM with the best of the 60’s, 70’s and 80’s music, together with the news, sports and events that affect your daily life here and around the Golden Horseshoe.',
@@ -236,7 +237,7 @@ export const AD_EXTRA = {
   },
 };
 
-export const PRIVACY = [
+export let PRIVACY = [
   ['Information we collect', 'We collect information you give us when you subscribe, send an enquiry or apply for a position, along with general website usage data such as pages visited.'],
   ['Cookies and analytics', 'This website may use cookies and analytics tools, such as Google Analytics, to understand how the site is used. You can disable cookies in your browser settings.'],
   ['How we use your information', 'We use it to respond to enquiries, send the newsletter, contests and special offers you asked for, and improve the website. We do not sell your personal information.'],
@@ -247,10 +248,42 @@ export const PRIVACY = [
 ];
 
 // Rotating headline slides for the home-page hero.
-export const HERO_SLIDES = [
+export let HERO_SLIDES = [
   { top: 'The soundtrack', accent: 'of your life.', text: "Re-discover Classic 1220 — the best in 60's, 70's and 80's music in the Niagara Region, plus the news, sports and events that matter here at home." },
   { top: 'Your hometown', accent: 'radio station.', text: 'Serving St. Catharines, Thorold and the surrounding area in the beautiful Niagara Region.' },
   { top: "The best of the", accent: "60's, 70's & 80's.", text: 'Songs that have become the soundtrack of your lives — all day, every day on 1220 AM.' },
   { top: 'All about', accent: 'this town.', text: 'Local news, sports and events that affect your daily life here and around the Golden Horseshoe.' },
   { top: 'Listen live,', accent: 'anywhere.', text: 'On the dial at 1220 AM, online, or on TuneIn — Classic 1220 goes wherever you do.' },
 ];
+
+/* ---------- Published content from the Studio CMS ---------- */
+const list = (v, fallback) => (Array.isArray(v) ? v : fallback);
+const rows = (v, fallback) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : fallback);
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const slug = (s) => String(s || 'show').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+export function applyStation(c) {
+  const site = obj(c.SITE);
+  STATION = { ...STATION, ...site, emails: { ...STATION.emails, ...obj(site.emails) }, nowPlaying: { ...STATION.nowPlaying, ...obj(site.nowPlaying) } };
+  NAV = rows(c.NAV, NAV);
+  if (c.SHOWS) {
+    const fix = (a) => rows(a, []).map((s) => ({ ...s, slug: slug(s.slug || s.name) }));
+    SHOWS = { ...SHOWS, ...obj(c.SHOWS), weekdays: fix(c.SHOWS.weekdays), weekends: fix(c.SHOWS.weekends) };
+    ALL_SHOWS = [...SHOWS.weekdays, ...SHOWS.weekends];
+  }
+  if (c.HOSTS) {
+    HOSTS = rows(c.HOSTS, HOSTS).map((h) => ({ ...h, name: String(h.name || '') }));
+    HOST_SHOW_SLUG = Object.fromEntries(HOSTS.map((h) => [h.name, h.showSlug || '']));
+  }
+  STORY = rows(c.STORY, STORY);
+  TRIBUTE = { ...TRIBUTE, ...obj(c.TRIBUTE) };
+  AD_POINTS = rows(c.AD_POINTS, AD_POINTS);
+  CAREERS = rows(c.CAREERS, CAREERS);
+  TRAFFIC = rows(c.TRAFFIC, TRAFFIC);
+  SPONSORS = rows(c.SPONSORS, SPONSORS);
+  BUMPERS = list(c.BUMPERS, BUMPERS);
+  ABOUT_HISTORY = list(c.ABOUT_HISTORY, ABOUT_HISTORY);
+  PRIVACY = list(c.PRIVACY, PRIVACY).filter(Array.isArray);
+  const slides = rows(c.HERO_SLIDES, HERO_SLIDES);
+  if (slides.length) HERO_SLIDES = slides;
+}

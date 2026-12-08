@@ -2,6 +2,10 @@
 
 The Classic 1220 gradient design as a React project. It has a light/dark theme switch, a live player, a weekday/weekend show schedule and a mobile menu.
 
+## Studio CMS (backend)
+
+Pages (visual editor), content, media, enquiries and subscribers are managed at `/admin`. Setup: [backend/README.md](backend/README.md).
+
 ## Getting started
 
 ```bash
@@ -23,7 +27,9 @@ Uses `BrowserRouter`, so a production host must serve `index.html` for unknown p
 
 ```
 src/
-  pages/                   ← one file per page (Home, OnAir, ShowDetail, ...)
+  builder/                 ← page editor + the layout of every built-in page (schema.js)
+  site/blocks.jsx          ← the page sections, as editable blocks
+  pages/                   ← show detail and 404
   data/station.js          ← ALL content: shows, hosts, story, contact, stream URL
   context/PlayerContext.jsx← live-stream audio player (shared play/pause state)
   hooks/useTheme.js        ← light/dark theme (remembers the visitor's choice)

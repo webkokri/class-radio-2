@@ -1,22 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { PlayerProvider } from './context/PlayerContext.jsx';
 import { useTheme } from './hooks/useTheme.js';
-import { Header, TopBar } from './components/Header.jsx';
 import { ScrollProgress, useScrollReveal } from './components/Effects.jsx';
-import { AdSlot, Ticker } from './components/Widgets.jsx';
-import { Footer } from './components/Sections.jsx';
-import Home from './pages/Home.jsx';
-import OnAir from './pages/OnAir.jsx';
+import SiteChrome from './components/SiteChrome.jsx';
 import ShowDetail from './pages/ShowDetail.jsx';
-import HostsPage from './pages/HostsPage.jsx';
-import AboutPage from './pages/AboutPage.jsx';
-import AdvertisePage from './pages/AdvertisePage.jsx';
-import CareersPage from './pages/CareersPage.jsx';
-import ContactPage from './pages/ContactPage.jsx';
-import TrafficPage from './pages/TrafficPage.jsx';
-import PrivacyPage from './pages/PrivacyPage.jsx';
 import NotFound from './pages/NotFound.jsx';
+import { BuiltinPage, CustomPage } from './builder/Pages.jsx';
+import CanvasEditor from './builder/CanvasEditor.jsx';
+import EditBar from './builder/EditBar.jsx';
+import { BUILTIN_PAGES } from './builder/schema.js';
+import { hasPublishedPage, slugOf } from './builder/registry.js';
+import './builder/builder.css';
 import { getShow } from './data/station.js';
 
 const TITLES = {
@@ -51,8 +46,19 @@ function RouteEffects() {
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
+  const [bare, setBare] = useState(false);
   useScrollReveal();
 
+  // The page builder loads this site inside an iframe at /__pb to edit pages visually.
+  if (pathname === '/__pb' && window.parent !== window) {
+    return (
+      <PlayerProvider>
+        <CanvasEditor theme={theme} onToggleTheme={toggleTheme} />
+      </PlayerProvider>
+    );
+  }
+
+  const slug = slugOf(pathname);
   return (
     <PlayerProvider>
       <RouteEffects />
@@ -60,32 +66,22 @@ export default function App() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <div className="page">
-        <TopBar />
-        <Header theme={theme} onToggleTheme={toggleTheme} />
-        <Ticker />
-        <div className="ad-strip">
-          <div className="container ad-top">
-            <AdSlot size="leaderboard" />
-          </div>
-        </div>
+      <SiteChrome bare={bare} theme={theme} onToggleTheme={toggleTheme}>
         <main id="main" key={pathname} className="page-enter">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/on-air" element={<OnAir />} />
-            <Route path="/on-air/:slug" element={<ShowDetail />} />
-            <Route path="/hosts" element={<HostsPage />} />
-            <Route path="/about-us" element={<AboutPage />} />
-            <Route path="/advertise" element={<AdvertisePage />} />
-            <Route path="/careers" element={<CareersPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/traffic" element={<TrafficPage />} />
-            <Route path="/privacy-policy" element={<PrivacyPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          {hasPublishedPage(slug) ? (
+            <CustomPage slug={slug} onBare={setBare} />
+          ) : (
+            <Routes>
+              {Object.keys(BUILTIN_PAGES).map((key) => (
+                <Route key={key} path={key === 'home' ? '/' : `/${key}`} element={<BuiltinPage key={key} slug={key} />} />
+              ))}
+              <Route path="/on-air/:slug" element={<ShowDetail />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          )}
         </main>
-        <Footer />
-      </div>
+      </SiteChrome>
+      <EditBar />
     </PlayerProvider>
   );
 }

@@ -12,12 +12,12 @@ function HeroSlider() {
   const go = (k) => setI((k + n) % n);
 
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (paused || document.documentElement.classList.contains('pb-canvas') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const t = setInterval(() => setI((x) => (x + 1) % n), 5000);
     return () => clearInterval(t);
   }, [paused, n]);
 
-  const slide = HERO_SLIDES[i];
+  const slide = HERO_SLIDES[i] || HERO_SLIDES[0];
   return (
     <div
       className="hslider"
@@ -61,7 +61,10 @@ function HeroSlider() {
   );
 }
 
-export default function Hero() {
+export default function Hero({
+  pill = 'LIVE ON 1220 AM · ST. CATHARINES · NIAGARA', chipDial = 'On your dial at 1220 AM', chipTuneIn = 'Listen on TuneIn',
+  chipStream = 'Stream online', chipSchedule = 'Full schedule',
+}) {
   const { playing, toggle, error } = usePlayer();
   const np = STATION.nowPlaying;
 
@@ -73,7 +76,7 @@ export default function Hero() {
       <div className="container hero__inner">
         <span className="pill">
           <span className="dot dot--orange" />
-          LIVE ON 1220 AM · ST. CATHARINES · NIAGARA
+          <span data-pb-edit="pill">{pill}</span>
         </span>
 
         <HeroSlider />
@@ -113,15 +116,15 @@ export default function Hero() {
         </div>
 
         <div className="hero__chips">
-          <span className="chip">On your dial at 1220 AM</span>
+          <span className="chip" data-pb-edit="chipDial">{chipDial}</span>
           <a className="chip" href={STATION.tuneInUrl} target="_blank" rel="noopener noreferrer">
-            Listen on TuneIn
+            <span data-pb-edit="chipTuneIn">{chipTuneIn}</span>
           </a>
           <Link className="chip" to="/on-air#listen">
-            Stream online
+            <span data-pb-edit="chipStream">{chipStream}</span>
           </Link>
           <Link className="chip" to="/on-air">
-            Full schedule
+            <span data-pb-edit="chipSchedule">{chipSchedule}</span>
           </Link>
         </div>
       </div>

@@ -32,7 +32,7 @@ export function AdSlot({ size = 'rectangle', pitch }) {
   return (
     <div className="ad-wrap">
       <div className="ad-label">ADVERTISEMENT</div>
-      {cfg.banner ? (
+      {cfg.banner?.src ? (
         <a href={cfg.banner.href} target="_blank" rel="noopener sponsored" className={cls} style={{ display: 'block' }}>
           <img src={cfg.banner.src} alt={cfg.banner.alt} className="ad-banner-img" />
         </a>

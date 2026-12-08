@@ -6,7 +6,7 @@ import { CloseIcon, Logo, MenuIcon, MoonIcon, SunIcon } from './ui.jsx';
 
 export function TopBar() {
   return (
-    <div className="topbar">
+    <div className="topbar" data-edit="SITE">
       <div className="container topbar__inner">
         <a href={`mailto:${STATION.emails.general}`} className="topbar__accent">
           {STATION.emails.general.toUpperCase()}
@@ -27,7 +27,7 @@ export function Header({ theme, onToggleTheme }) {
   const dark = theme === 'dark';
 
   return (
-    <header className="header">
+    <header className="header" data-edit="NAV">
       <div className="container header__inner">
         <Logo />
 

@@ -12,7 +12,7 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 export function useScrollReveal() {
   const { pathname } = useLocation();
   useEffect(() => {
-    if (reduced() || !('IntersectionObserver' in window)) return undefined;
+    if (pathname === '/__pb' || reduced() || !('IntersectionObserver' in window)) return undefined;
     const root = document.documentElement;
     root.classList.add('js-reveal');
     const io = new IntersectionObserver(
