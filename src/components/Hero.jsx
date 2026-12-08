@@ -1,22 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HERO_SLIDES, STATION } from '../data/station.js';
 import { usePlayer } from '../context/PlayerContext.jsx';
 import { clock12, useRadio } from '../lib/radio.js';
 import { Equalizer, PauseIcon, PlayIcon } from './ui.jsx';
+import HeroWeather from './HeroWeather.jsx';
+import HeadlineWeather from './HeadlineWeather.jsx';
+import { useLogoWeather } from '../hooks/useLogoWeather.js';
 
 /* Auto-rotating, animated headline slider (pauses on hover/focus, respects reduced motion). */
 function HeroSlider() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const { falling } = useLogoWeather();
+  const boxRef = useRef(null);
   const n = HERO_SLIDES.length;
   const go = (k) => setI((k + n) % n);
 
   useEffect(() => {
     if (paused || document.documentElement.classList.contains('pb-canvas') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setInterval(() => setI((x) => (x + 1) % n), 5000);
-    return () => clearInterval(t);
-  }, [paused, n]);
+    // longer while it snows or rains, so it has time to settle; the clock restarts after each change
+    const t = setTimeout(() => setI((x) => (x + 1) % n), falling ? 7500 : 5000);
+    return () => clearTimeout(t);
+  }, [paused, n, i, falling]);
 
   const slide = HERO_SLIDES[i] || HERO_SLIDES[0];
   return (
@@ -30,7 +36,8 @@ function HeroSlider() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div key={i} className="hslider__slide" aria-live={paused ? 'polite' : 'off'}>
+      <div key={i} ref={boxRef} className="hslider__slide" aria-live={paused ? 'polite' : 'off'}>
+        {falling && <HeadlineWeather key={`${i}-${falling}`} falling={falling} boxRef={boxRef} />}
         <h1 className="hero__title">
           <span className="hslider__line">{slide.top}</span>
           <br />
@@ -79,6 +86,8 @@ export default function Hero({
     <section id="home" className="hero">
       <div className="orb orb--a" aria-hidden="true" />
       <div className="orb orb--b" aria-hidden="true" />
+      <HeroWeather />
+      <HeroWeather front />
 
       <div className="container hero__inner">
         <span className="pill">
