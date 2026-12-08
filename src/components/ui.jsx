@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STATION } from '../data/station.js';
+import { useLogoShow } from '../hooks/useLogoShow.js';
+import { useLogoWeather } from '../hooks/useLogoWeather.js';
+import LogoWeather from './LogoWeather.jsx';
 
 /* ---------- Icons (inline stroke SVG) ---------- */
 export const PlayIcon = ({ size = 24 }) => (
@@ -49,17 +52,28 @@ export function SmartImage({ src, alt, className }) {
 }
 
 /* ---------- Logo: real logo if present, otherwise a gradient badge ---------- */
+const NOTES = ['♪', '♫', '♩', '♬', '♪'];
+
 export function Logo() {
   const [failed, setFailed] = useState(false);
+  const show = useLogoShow();
+  const weather = useLogoWeather();
+  const mood = show ? weather.mood : '';
   return (
-    <Link to="/" className="logo">
+    <Link to="/" className="logo" aria-label={`${STATION.name} home`} title={weather.text || undefined}>
       {failed ? (
         <span className="logo__badge" aria-hidden="true">
           <span className="logo__small">classic</span>
           <span className="logo__big">1220</span>
         </span>
       ) : (
-        <img src={STATION.logo} alt="" className="logo__img" onError={() => setFailed(true)} />
+        <span className={`logo__mark ${show ? 'logo__mark--notes' : ''} ${mood ? `logo__mark--${mood}` : ''}`} aria-hidden="true">
+          <span className="logo__body">
+            <img src={STATION.logo} alt="" className="logo__img" onError={() => setFailed(true)} />
+            <LogoWeather mood={mood} />
+          </span>
+          {show && <span className="logo__notes">{NOTES.map((n, k) => <i key={k}>{n}</i>)}</span>}
+        </span>
       )}
       <span className="logo__text">
         <span className="logo__name">{STATION.name}</span>

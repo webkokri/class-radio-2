@@ -1119,3 +1119,79 @@ body:has(.playerbar) .c1220-editbtn { bottom: 84px; }
 .adcar__dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.55); cursor: pointer; transition: width .3s; }
 .adcar__dots button.is-on { width: 18px; background: #fff; }
 @media (prefers-reduced-motion: reduce) { .adcar__slide { transition: none; transform: none !important; } }
+
+/* ---------- Animated logo: floating music notes ---------- */
+.logo__mark { position: relative; display: block; flex: none; width: 52px; height: 55px; }
+.logo__body { position: absolute; inset: 0; display: block; transform-origin: 50% 55%; }
+.logo__mark .logo__img { display: block; }
+.logo__notes { opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+
+/* music notes float up and away while the logo nods along */
+.logo__notes { position: absolute; inset: 0; z-index: 2; }
+.logo__notes i { position: absolute; left: 50%; top: 40%; font-style: normal; font-weight: 900; font-size: 19px; line-height: 1; opacity: 0; color: #5b2c9f; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.logo__mark--notes .logo__notes { opacity: 1; }
+.logo__mark--notes .logo__notes i { animation: logo-note 1.8s ease-out infinite; }
+.logo__notes i:nth-child(1) { --x: -36px; --y: -26px; --r: -20deg; }
+.logo__notes i:nth-child(2) { --x: 22px; --y: -34px; --r: 18deg; color: #c2407e !important; animation-delay: 0.35s !important; }
+.logo__notes i:nth-child(3) { --x: -14px; --y: -42px; --r: -8deg; color: #f7941d !important; animation-delay: 0.7s !important; }
+.logo__notes i:nth-child(4) { --x: 30px; --y: 6px; --r: 24deg; animation-delay: 1.05s !important; }
+.logo__notes i:nth-child(5) { --x: -42px; --y: 8px; --r: -26deg; color: #c2407e !important; animation-delay: 1.4s !important; }
+@keyframes logo-note {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1.15); }
+}
+.logo__mark--notes .logo__body { animation: logo-nod 0.9s ease-in-out infinite; }
+@keyframes logo-nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg) scale(1.04); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo__mark .logo__body { animation: none !important; }
+  .logo__notes { display: none; }
+}
+
+/* ---------- Logo weather: snow cap, umbrella, sunglasses ---------- */
+.lw-cap, .lw-umbrella, .lw-fall { position: absolute; pointer-events: none; }
+/* cold or snowing */
+.logo__mark--snow .logo__img { filter: saturate(0.85) brightness(1.03); }
+.lw-cap { left: 2px; top: -5px; width: 47px; height: 20px; z-index: 1; fill: #fff; stroke: #9cc7ee; stroke-width: 1.2; filter: drop-shadow(0 2px 2px rgba(40, 90, 140, 0.35)); }
+.lw-fall { inset: -8px -8px -6px; overflow: hidden; z-index: 2; }
+.lw-fall i { position: absolute; top: -8px; opacity: 0; }
+.lw-fall i:nth-child(1) { left: 4%; animation-delay: 0s !important; } .lw-fall i:nth-child(2) { left: 82%; animation-delay: -0.4s !important; }
+.lw-fall i:nth-child(3) { left: 22%; animation-delay: -0.9s !important; } .lw-fall i:nth-child(4) { left: 92%; animation-delay: -1.5s !important; }
+.lw-fall i:nth-child(5) { left: 55%; animation-delay: -2s !important; } .lw-fall i:nth-child(6) { left: 70%; animation-delay: -2.6s !important; }
+.lw-flakes i { font-style: normal; font-size: 9px; color: #6fb2ea; text-shadow: 0 0 2px #fff, 0 0 2px #fff; animation: lw-snow 3.2s linear infinite; }
+@keyframes lw-snow { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 15% { opacity: 1; } 50% { transform: translate(5px, 34px) rotate(120deg); } 100% { transform: translate(-3px, 70px) rotate(260deg); opacity: 0.2; } }
+/* raining */
+.logo__mark--rain .logo__img { position: relative; z-index: 2; transform: translateY(9px) scale(0.8); }
+.lw-umbrella { left: -4px; top: -11px; width: 60px; height: 47px; z-index: 1; transform: rotate(-12deg); transform-origin: 50% 80%; animation: lw-hold 2.4s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(20, 12, 60, 0.35)); }
+.lw-canopy { fill: #5b2c9f; stroke: #fff; stroke-width: 1.5; } .lw-panel { fill: #c2407e; } .lw-tip { fill: #5b2c9f; }
+.lw-stick { fill: none; stroke: #2b1b45; stroke-width: 2.5; stroke-linecap: round; }
+@keyframes lw-hold { 50% { transform: rotate(-6deg) translateY(-1px); } }
+.lw-rain i { width: 2px; height: 9px; border-radius: 2px; background: linear-gradient(transparent, #3f8fe0); animation: lw-drop 0.9s linear infinite; }
+@keyframes lw-drop { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-6px, 74px); opacity: 0.3; } }
+/* hot: sunglasses and an iced drink */
+.lw-shades, .lw-drink { position: absolute; pointer-events: none; }
+.lw-shades { left: 3px; top: 4px; width: 45px; height: 17px; z-index: 2; transform: rotate(-6deg); animation: lw-cool 8s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.lw-frame { fill: none; stroke: #17101f; stroke-width: 2.4; stroke-linecap: round; }
+.lw-lens { fill: #231a33; stroke: #17101f; stroke-width: 1.4; }
+.lw-glint { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: 0; animation: lw-glint 3s ease-in-out infinite; }
+@keyframes lw-cool { 0%, 70%, 100% { transform: rotate(-6deg); } 78% { transform: translateY(-4px) rotate(-12deg); } 86% { transform: translateY(1px) rotate(-4deg); } }
+@keyframes lw-glint { 0%, 60%, 100% { opacity: 0; transform: translateX(-2px); } 75% { opacity: 0.95; transform: translateX(2px); } }
+.lw-drink { left: -21px; bottom: -4px; width: 34px; height: 38px; z-index: 2; overflow: visible; transform-origin: 40% 100%; animation: lw-sip 4s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25)); }
+.lw-straw { fill: none; stroke: #c2407e; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lw-glass { fill: rgba(225, 244, 255, 0.85); stroke: #2a8fe0; stroke-width: 1.4; stroke-linejoin: round; }
+.lw-juice { fill: #ff8a1f; }
+.lw-ice rect { fill: rgba(255, 255, 255, 0.75); stroke: #bfe4ff; stroke-width: 0.8; transform-box: fill-box; transform-origin: center; animation: lw-ice 2.2s ease-in-out infinite; }
+.lw-ice rect + rect { animation-delay: -1.1s; }
+.lw-slice { fill: #ffe45c; stroke: #e0a800; stroke-width: 1.2; } .lw-slice-lines { stroke: #fff8cf; stroke-width: 0.9; }
+@keyframes lw-ice { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(2px) rotate(10deg); } }
+@keyframes lw-sip { 0%, 55%, 100% { transform: rotate(0); } 68%, 82% { transform: translate(4px, -3px) rotate(12deg); } }
+.logo__notes { z-index: 3; }
+@media (prefers-reduced-motion: reduce) {
+  .lw-umbrella, .lw-shades, .lw-drink, .lw-ice rect { animation: none; }
+  .lw-fall { display: none; }
+}
+
+/* the weather outfit eases in when its turn comes */
+.lw-cap, .lw-umbrella, .lw-shades, .lw-drink, .lw-fall { transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@starting-style { .lw-cap, .lw-umbrella, .lw-shades, .lw-drink, .lw-fall { opacity: 0; translate: 0 -8px; } }
