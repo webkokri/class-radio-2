@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
-/* The logo is plain most of the time. Its music notes and weather outfit appear together for a few seconds,
-   twice every ten minutes. The last time is remembered, so reloading the page does not replay it. */
-export const SHOW_MS = 8000; // how long each appearance lasts
-export const EVERY_MS = 5 * 60 * 1000; // from one appearance to the next
+/* The logo is plain most of the time. Every two minutes it acts out the current weather for a few seconds.
+   The last time is remembered, so reloading the page does not replay it. */
+export const SHOW_MS = 3000; // how long each appearance lasts
+export const EVERY_MS = 2 * 60 * 1000; // from one appearance to the next
 const FIRST_MS = 2000; // short pause after the page opens
 const KEY = 'c1220-logo-show';
 
@@ -14,9 +14,10 @@ const remember = (t) => {
   try { localStorage.setItem(KEY, String(t)); } catch { /* ignore */ }
 };
 
-export function useLogoShow() {
+export function useLogoShow(ready) {
   const [on, setOn] = useState(false);
   useEffect(() => {
+    if (!ready) return undefined; // wait until the weather is known
     // ?weather=… is the preview link: keep the look on screen
     if (new URLSearchParams(window.location.search).has('weather')) {
       setOn(true);
@@ -37,6 +38,6 @@ export function useLogoShow() {
     };
     schedule(Math.max(FIRST_MS, lastShown() + EVERY_MS - Date.now()));
     return () => clearTimeout(timer);
-  }, []);
+  }, [ready]);
   return on;
 }

@@ -52,12 +52,10 @@ export function SmartImage({ src, alt, className }) {
 }
 
 /* ---------- Logo: real logo if present, otherwise a gradient badge ---------- */
-const NOTES = ['♪', '♫', '♩', '♬', '♪'];
-
 export function Logo() {
   const [failed, setFailed] = useState(false);
-  const show = useLogoShow();
   const weather = useLogoWeather();
+  const show = useLogoShow(!!weather.mood);
   const mood = show ? weather.mood : '';
   return (
     <Link to="/" className="logo" aria-label={`${STATION.name} home`} title={weather.text || undefined}>
@@ -67,12 +65,11 @@ export function Logo() {
           <span className="logo__big">1220</span>
         </span>
       ) : (
-        <span className={`logo__mark ${show ? 'logo__mark--notes' : ''} ${mood ? `logo__mark--${mood}` : ''}`} aria-hidden="true">
+        <span className={`logo__mark ${mood ? `logo__mark--${mood}` : ''}`} aria-hidden="true">
           <span className="logo__body">
             <img src={STATION.logo} alt="" className="logo__img" onError={() => setFailed(true)} />
             <LogoWeather mood={mood} />
           </span>
-          {show && <span className="logo__notes">{NOTES.map((n, k) => <i key={k}>{n}</i>)}</span>}
         </span>
       )}
       <span className="logo__text">

@@ -84,7 +84,7 @@ export async function fetchWeather(city, signal) {
   url.search = new URLSearchParams({
     latitude: String(city.lat),
     longitude: String(city.lon),
-    current: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code',
+    current: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset',
     timezone: 'America/Toronto',
     forecast_days: '6',
@@ -105,6 +105,7 @@ export async function fetchWeather(city, signal) {
     windDir: DIRS[Math.round(j.current.wind_direction_10m / 45) % 8],
     sky,
     label,
+    isDay: j.current.is_day !== 0,
     sunrise: clock(j.daily.sunrise[0]),
     sunset: clock(j.daily.sunset[0]),
     days: j.daily.time.slice(1).map((d, i) => ({
