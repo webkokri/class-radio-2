@@ -51,6 +51,7 @@ export function adminRoutes(r) {
     ok(c.res, {
       leads: await n('c1220_contact_messages'), unread: await n('c1220_contact_messages', "WHERE status = 'new'"),
       subscribers: await n('c1220_newsletter'), media: await n('c1220_media'),
+      orders: await n('c1220_ad_orders', "WHERE status = 'pending_review'"),
       blocks: await n('c1220_content'), drafts: await n('c1220_content', 'WHERE draft_value IS NOT NULL'),
       recentLeads: await all('SELECT id, name, email, topic, message, status, created_at FROM c1220_contact_messages ORDER BY created_at DESC LIMIT 5'),
       activity: await all('SELECT admin_email, action, target, created_at FROM c1220_activity ORDER BY created_at DESC LIMIT 10'),

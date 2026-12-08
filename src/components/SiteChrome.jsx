@@ -1,3 +1,4 @@
+import Announcements from './Announcements.jsx';
 import { Header, TopBar } from './Header.jsx';
 import { Footer } from './Sections.jsx';
 import { AdSlot, Ticker } from './Widgets.jsx';
@@ -8,6 +9,7 @@ export default function SiteChrome({ bare = false, theme, onToggleTheme, childre
     <div className="page">
       {!bare && (
         <>
+          <Announcements />
           <TopBar />
           <Header theme={theme} onToggleTheme={onToggleTheme} />
           <div data-edit="LIVE_VALUES"><Ticker /></div>

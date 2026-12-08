@@ -14,7 +14,7 @@ export function Dashboard({ admin }) {
       <Status state={s} />
       {d && <>
         <div className="ad-stats">
-          {[['Content blocks', d.blocks, d.drafts ? `${d.drafts} with drafts` : 'all published', '/admin/content'], ['Enquiries', d.leads, d.unread ? `${d.unread} unread` : 'all read', '/admin/leads'], ['Subscribers', d.subscribers, 'newsletter', '/admin/subscribers'], ['Media', d.media, 'files', '/admin/media']].map(([l, n, sub, to]) => (
+          {[['Content blocks', d.blocks, d.drafts ? `${d.drafts} with drafts` : 'all published', '/admin/content'], ['Enquiries', d.leads, d.unread ? `${d.unread} unread` : 'all read', '/admin/leads'], ['Subscribers', d.subscribers, 'newsletter', '/admin/subscribers'], ['Ads to review', d.orders, 'paid orders', '/admin/ad-orders'], ['Media', d.media, 'files', '/admin/media']].map(([l, n, sub, to]) => (
             <Link key={l} to={to} className="ad-stat"><span>{l}</span><strong>{n}</strong><em>{sub}</em></Link>
           ))}
         </div>

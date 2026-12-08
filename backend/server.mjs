@@ -24,23 +24,50 @@ const { ensureSchema } = await import('./lib/db.js');
 const { fail } = await import('./lib/http.js');
 const { publicRoutes } = await import('./routes/public.js');
 const { adminRoutes } = await import('./routes/admin.js');
+const { radioRoutes } = await import('./routes/radio.js');
+const { seedRadio } = await import('./lib/radio.js');
+const { seedLibrary } = await import('./lib/library.js');
+const { blogRoutes } = await import('./routes/blog.js');
+const { adsalesRoutes } = await import('./routes/adsales.js');
+const { startAutoblog } = await import('./lib/autoblog.js');
+const { seedProducts, cleanupOrders } = await import('./lib/adsales.js');
 const { UPLOAD_DIR } = await import('./lib/media.js');
 
 const router = createRouter();
 publicRoutes(router);
 adminRoutes(router);
+radioRoutes(router);
+blogRoutes(router);
+adsalesRoutes(router);
 await ensureSchema();
+await seedRadio();
+await seedProducts();
 
 const WEB = path.resolve(here, process.env.WEB_ROOT || '../dist');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.pdf': 'application/pdf', '.ico': 'image/x-icon', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.pdf': 'application/pdf', '.mp3': 'audio/mpeg', '.aac': 'audio/aac', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.ico': 'image/x-icon', '.txt': 'text/plain' };
 
 function sendFile(root, urlPath, req, res, cache = 300) {
   const file = path.join(root, path.normalize(urlPath));
-  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return false;
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': `public, max-age=${cache}` });
-  if (req.method === 'HEAD') res.end(); else fs.createReadStream(file).pipe(res);
+  if (!file.startsWith(root + path.sep) || path.basename(file).startsWith('.') || !fs.existsSync(file) || !fs.statSync(file).isFile()) return false;
+  const { size } = fs.statSync(file);
+  const headers = { 'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': `public, max-age=${cache}`, 'Accept-Ranges': 'bytes' };
+  // byte ranges let listeners seek in podcasts (Safari requires them to play audio at all)
+  let status = 200; let range;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (m && (m[1] || m[2])) {
+    const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+    const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+    if (start > end || start >= size) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }); res.end(); return true; }
+    status = 206; range = { start, end };
+    headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+  }
+  headers['Content-Length'] = range ? range.end - range.start + 1 : size;
+  res.writeHead(status, headers);
+  if (req.method === 'HEAD') res.end(); else fs.createReadStream(file, range).pipe(res);
   return true;
 }
+
+await seedLibrary([WEB, path.resolve(here, '..', 'public')]).catch((e) => console.error('media library:', e.message));
 
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -69,4 +96,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 const port = parseInt(process.env.PORT, 10) || 4322;
-server.listen(port, process.env.HOSTNAME || '0.0.0.0', () => console.log(`Classic 1220 Studio listening on ${port}`));
+server.listen(port, process.env.HOSTNAME || '0.0.0.0', () => {
+  console.log(`Classic 1220 Studio listening on ${port}`);
+  startAutoblog();
+  setInterval(() => cleanupOrders().catch((e) => console.error('[ad cleanup]', e.message)), 60 * 60e3).unref();
+});

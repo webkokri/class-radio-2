@@ -26,3 +26,39 @@ export function saveUpload(buf, originalName) {
   return { filename, mime, url: `/uploads/${filename}`, size: buf.length };
 }
 export const removeUpload = (filename) => { try { fs.unlinkSync(path.join(UPLOAD_DIR(), path.basename(filename))); } catch { /* already gone */ } };
+
+/* ---------- audio (episodes, jingles): streamed to disk, checked by file signature ---------- */
+export const MAX_AUDIO = 200 * 1024 * 1024;
+function sniffAudio(b) {
+  if (b.length < 12) return null;
+  if (b.toString('ascii', 0, 3) === 'ID3') return ['audio/mpeg', '.mp3'];
+  if (b[0] === 0xff && (b[1] & 0xf6) === 0xf0) return ['audio/aac', '.aac'];
+  if (b[0] === 0xff && (b[1] & 0xe0) === 0xe0 && (b[1] & 0x06) !== 0) return ['audio/mpeg', '.mp3'];
+  if (b.toString('ascii', 4, 8) === 'ftyp') return ['audio/mp4', '.m4a'];
+  if (b.toString('ascii', 0, 4) === 'OggS') return ['audio/ogg', '.ogg'];
+  if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WAVE') return ['audio/wav', '.wav'];
+  return null;
+}
+export async function saveAudio(req, originalName) {
+  fs.mkdirSync(UPLOAD_DIR(), { recursive: true });
+  const temp = path.join(UPLOAD_DIR(), `.up-${randomBytes(8).toString('hex')}`);
+  const out = fs.openSync(temp, 'wx');
+  let size = 0; let head = Buffer.alloc(0);
+  try {
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > MAX_AUDIO) throw Object.assign(new Error('Audio files can be up to 200 MB.'), { status: 413 });
+      if (head.length < 16) head = Buffer.concat([head, chunk.subarray(0, 16)]);
+      fs.writeSync(out, chunk);
+    }
+    const type = sniffAudio(head);
+    if (!type) throw Object.assign(new Error('Only MP3, AAC, M4A, OGG or WAV audio can be uploaded.'), { status: 415 });
+    const base = path.basename(String(originalName || 'audio')).replace(/\.[^.]*$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'audio';
+    const filename = `${Date.now().toString(36)}-${randomBytes(3).toString('hex')}-${base}${type[1]}`;
+    fs.renameSync(temp, path.join(UPLOAD_DIR(), filename));
+    return { filename, mime: type[0], url: `/uploads/${filename}`, size };
+  } finally {
+    fs.closeSync(out);
+    fs.rmSync(temp, { force: true });
+  }
+}

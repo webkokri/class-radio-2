@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HERO_SLIDES, STATION } from '../data/station.js';
 import { usePlayer } from '../context/PlayerContext.jsx';
+import { clock12, useRadio } from '../lib/radio.js';
 import { Equalizer, PauseIcon, PlayIcon } from './ui.jsx';
 
 /* Auto-rotating, animated headline slider (pauses on hover/focus, respects reduced motion). */
@@ -66,7 +67,13 @@ export default function Hero({
   chipStream = 'Stream online', chipSchedule = 'Full schedule',
 }) {
   const { playing, toggle, error } = usePlayer();
-  const np = STATION.nowPlaying;
+  const radio = useRadio();
+  // from the Studio schedule when there is a backend, otherwise the text set under Station details
+  const on = radio?.onAir;
+  const np = radio
+    ? { show: on?.show || 'Classic Hits', host: on?.host, time: on ? `${clock12(on.start)} – ${clock12(on.end)}` : 'The best of the 60’s, 70’s and 80’s' }
+    : STATION.nowPlaying;
+  const song = radio ? (radio.track ? [radio.track.title, radio.track.artist].filter(Boolean).join(' — ') : '') : '';
 
   return (
     <section id="home" className="hero">
@@ -99,12 +106,17 @@ export default function Hero({
           <div className="player__meta">
             <span className="eyebrow">{playing ? 'NOW STREAMING · 1220 AM' : 'ON AIR NOW'}</span>
             <span className="player__show">{np.show}</span>
-            <span className="muted">
-              with {np.host} · {np.time}
-            </span>
-            <span className="player__recent muted">
-              Recently played: <strong>{np.recentSong}</strong>
-            </span>
+            <span className="muted">{np.host ? `with ${np.host} · ${np.time}` : np.time}</span>
+            {song && (
+              <span className="player__recent muted">
+                Now playing: <strong>{song}</strong>
+              </span>
+            )}
+            {!song && radio?.upNext && (
+              <span className="player__recent muted">
+                Up next: <strong>{radio.upNext.show}</strong> at {clock12(radio.upNext.start)}
+              </span>
+            )}
             {error && (
               <span className="player__error" role="alert">
                 {error}

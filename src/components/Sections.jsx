@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { GRADIENTS, SPONSORS, STATION } from '../data/station.js';
 import { SmartImage, Sponsors } from './ui.jsx';
 import { submitForm } from '../lib/submitForm.js';
+import FooterAds from './FooterAds.jsx';
 
 const telHref = () => `tel:${STATION.phone.replace(/\D/g, '')}`;
 
@@ -73,6 +74,7 @@ export function Footer() {
   return (
     <footer className="footer" data-edit="SITE">
       <div className="container stack-40">
+        <FooterAds />
         <div data-edit="SPONSORS"><Sponsors items={SPONSORS} /></div>
         <div className="footer__top">
           <div className="stack-10 footer__brand">
@@ -107,6 +109,11 @@ export function Footer() {
           </span>
           <nav aria-label="Footer" className="footer__nav">
             <Link to="/on-air">On Air</Link>
+            <Link to="/schedule">Schedule</Link>
+            <Link to="/podcasts">Podcasts</Link>
+            <Link to="/news">News</Link>
+            <Link to="/book-ad">Book an ad</Link>
+            <Link to="/requests">Requests</Link>
             <Link to="/hosts">Hosts</Link>
             <Link to="/careers">Careers</Link>
             <Link to="/advertise">Advertise</Link>
