@@ -24,7 +24,7 @@ export const WEATHER_CITIES = [
 export const borderLevel = (m) => (m < 20 ? 'ok' : m < 40 ? 'warn' : 'bad');
 const b = (name, note, minutes) => ({ name, note, minutes, level: borderLevel(minutes) });
 
-export const SAMPLE = {
+export let SAMPLE = {
   border: {
     intoUS: [b('Peace Bridge', 'Fort Erie – Buffalo', 10), b('Rainbow Bridge', 'Niagara Falls', 25), b('Lewiston–Queenston', 'Queenston', 40), b('Whirlpool Bridge', 'NEXUS only', 5)],
     intoCanada: [b('Peace Bridge', 'Buffalo – Fort Erie', 15), b('Rainbow Bridge', 'Niagara Falls', 20), b('Lewiston–Queenston', 'Lewiston', 10), b('Whirlpool Bridge', 'NEXUS only', 5)],
@@ -59,7 +59,7 @@ export const SAMPLE = {
 };
 
 /* Ad placements. Set `banner` to { src, href, alt } to show a paid banner; null shows the "Book this spot" slot. */
-export const AD_PLACEMENTS = {
+export let AD_PLACEMENTS = {
   leaderboard: { size: '728 × 90', where: 'Top of every page', banner: null },
   rectangle: { size: '300 × 250', where: 'Niagara Today widgets (home page and /traffic)', banner: null },
 };
@@ -133,4 +133,12 @@ export async function fetchAll(signal) {
   const out = { updatedAt: new Date(), isSample: res.some((x) => x.sample) };
   keys.forEach((k, i) => (out[k] = res[i].data));
   return out;
+}
+
+/* Published content from the Studio CMS */
+export function applyLive(c) {
+  const v = c.LIVE_VALUES;
+  if (v && typeof v === 'object') SAMPLE = { ...SAMPLE, ...v };
+  const p = c.AD_PLACEMENTS;
+  if (p && typeof p === 'object') AD_PLACEMENTS = { leaderboard: { ...AD_PLACEMENTS.leaderboard, ...p.leaderboard }, rectangle: { ...AD_PLACEMENTS.rectangle, ...p.rectangle } };
 }

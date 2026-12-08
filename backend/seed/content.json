@@ -1,0 +1,734 @@
+{
+  "SITE": {
+    "name": "Classic 1220 AM",
+    "callSign": "CFAJ",
+    "tagline": "Hometown Radio",
+    "owner": "A Radio Dhun radio station",
+    "logo": "/images/classic-new-logo.png",
+    "address": "20 Lake St., St. Catharines, ON L2R 5W8",
+    "phone": "905-684-6765",
+    "emails": {
+      "general": "info@classic1220.ca",
+      "sales": "sales@classic1220.ca",
+      "news": "news@classic1220.ca",
+      "xzone": "xzone@classic1220.ca",
+      "ella": "ella.mack@classic1220.ca"
+    },
+    "streamUrl": "",
+    "tuneInUrl": "https://tunein.com/radio/CLASSIC-1220-s350181/",
+    "tuneInImage": "/images/tunein.png",
+    "nowPlaying": {
+      "show": "Morning Wake Up Call",
+      "host": "Tony Stuart",
+      "time": "Monday – Friday, 6 – 9 AM",
+      "recentSong": "[Song Title] — [Artist]"
+    }
+  },
+  "NAV": [
+    {
+      "label": "On Air",
+      "href": "/on-air"
+    },
+    {
+      "label": "Hosts",
+      "href": "/hosts"
+    },
+    {
+      "label": "About Us",
+      "href": "/about-us"
+    },
+    {
+      "label": "Advertise",
+      "href": "/advertise"
+    },
+    {
+      "label": "Careers",
+      "href": "/careers"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact"
+    }
+  ],
+  "HERO_SLIDES": [
+    {
+      "top": "The soundtrack",
+      "accent": "of your life.",
+      "text": "Re-discover Classic 1220 — the best in 60's, 70's and 80's music in the Niagara Region, plus the news, sports and events that matter here at home."
+    },
+    {
+      "top": "Your hometown",
+      "accent": "radio station.",
+      "text": "Serving St. Catharines, Thorold and the surrounding area in the beautiful Niagara Region."
+    },
+    {
+      "top": "The best of the",
+      "accent": "60's, 70's & 80's.",
+      "text": "Songs that have become the soundtrack of your lives — all day, every day on 1220 AM."
+    },
+    {
+      "top": "All about",
+      "accent": "this town.",
+      "text": "Local news, sports and events that affect your daily life here and around the Golden Horseshoe."
+    },
+    {
+      "top": "Listen live,",
+      "accent": "anywhere.",
+      "text": "On the dial at 1220 AM, online, or on TuneIn — Classic 1220 goes wherever you do."
+    }
+  ],
+  "SHOWS": {
+    "comingSoon": "Ella Mack Smart Living Show",
+    "weekdays": [
+      {
+        "slug": "morning-wake-up-call",
+        "name": "Morning Wake Up Call",
+        "host": "Tony Stuart",
+        "time": "MON–FRI · 6–9 AM",
+        "image": "/images/tony-stuart.jpg",
+        "blurb": "Former Canadian Armed Forces musician and retired music teacher Tony Stuart starts your day with the classics.",
+        "bio": "Tony Stuart is a North Bay native, a former Canadian Armed Forces musician and a retired high school music teacher who now lives in Perth, Ontario. He starts your weekday with the classics, and also co-hosts two weekend programs with Aaron Badgley.",
+        "email": "",
+        "gallery": []
+      },
+      {
+        "slug": "ella-mack",
+        "name": "Ella Mack Smart Living Show",
+        "host": "Ella Mack",
+        "time": "MON–FRI · 3–6 PM · RETURNS SOON",
+        "image": "/images/ella.jpeg",
+        "blurb": "Back home in Niagara after years in Australia, Ella brings her creative, athletic energy to your afternoons.",
+        "bio": "Ella Mack is a Canadian media personality who has returned home to Niagara after years in Australia. She holds a media degree, worked as a journalist in Asia and Australia, and was admitted as a barrister and solicitor in Australia. The Smart Living Show returns soon, weekdays 3–6 PM on CFAJ.",
+        "email": "ella.mack@classic1220.ca",
+        "gallery": []
+      },
+      {
+        "slug": "x-zone-radio",
+        "name": "The 'X' Zone Radio/TV Show",
+        "host": "Rob McConnell",
+        "time": "MON–FRI · 10 PM–12 AM",
+        "image": "/images/x-zone.jpg",
+        "blurb": "The paranormal, the unexplained, UFOs and cover-ups — with the \"who’s who\" of the field.",
+        "bio": "Created and hosted by Rob McConnell, The 'X' Zone covers the paranormal, UFOs, conspiracies and the unexplained, with the \"who’s who\" of the field as guests. Weeknights from 10 PM to midnight.",
+        "email": "xzone@classic1220.ca",
+        "gallery": [
+          "/images/xzone-award.jpg"
+        ]
+      }
+    ],
+    "weekends": [
+      {
+        "slug": "8-days-this-week",
+        "name": "8 Days This Week",
+        "host": "Tony Stuart & Aaron Badgley",
+        "time": "SAT & SUN · 11 AM–12 PM",
+        "image": "/images/8-days-this-week.jpg",
+        "blurb": "The top 8 stories from the week-that-was in rock ’n roll history, and how they connect.",
+        "bio": "Tony Stuart and Aaron Badgley review the top 8 rock ’n’ roll history stories and music news of the week-that-was, and how they connect.",
+        "email": "",
+        "gallery": []
+      },
+      {
+        "slug": "from-memphis-to-merseyside",
+        "name": "From Memphis to Merseyside",
+        "host": "Classic 1220",
+        "time": "SAT & SUN · 1–3 PM",
+        "image": "/images/memphis-to-merseyside.jpg",
+        "blurb": "From Elvis at Sun Records in 1954 to 1980 — a new theme and a Billboard chart every week.",
+        "bio": "A journey from Elvis at Sun Records in 1954 to 1980. Each episode has a new theme and a Billboard chart, hosted by Tony Stuart and Aaron Badgley.",
+        "email": "",
+        "gallery": []
+      },
+      {
+        "slug": "musicology",
+        "name": "Musicology",
+        "host": "Larry Love",
+        "time": "SAT & SUN · 6–7 PM",
+        "image": "/images/musicology.png",
+        "blurb": "Timeless classics, B-sides and rarities — and the facts behind them, from a 35-year broadcast veteran.",
+        "bio": "Classic tracks, B-sides and rarities, and the facts behind them, presented by Larry Love, a broadcaster with over 35 years of experience.",
+        "email": "MusicologyAM@radiologist.net",
+        "gallery": []
+      },
+      {
+        "slug": "rock-n-roll-bandstand",
+        "name": "Rock N Roll Bandstand",
+        "host": "Robert E Sox",
+        "time": "SAT & SUN · 7–9 PM",
+        "image": "/images/rock-n-roll-bandstand.jpg",
+        "blurb": "Great music from the 50s, 60s and 70s — the best era in rock & roll, straight from Playas, Ecuador.",
+        "bio": "Robert E Sox (born Robert Stephen Legault in Toronto) is a former drummer and mobile DJ, later of the WRNR Radio Road Show. Now retired in Playas, Ecuador, he returned to the air in May 2021 with the best of the 50s, 60s and 70s. Walter Scott James produces the show.",
+        "email": "",
+        "gallery": []
+      },
+      {
+        "slug": "old-school-dance",
+        "name": "Old School Dance",
+        "host": "Walter Scott James & Allnight Esquire",
+        "time": "SAT & SUN · 9–11 PM",
+        "image": "/images/old-school-dance.png",
+        "blurb": "Oldies from the 50s, 60s and 70s, spun like a night at the old school dance.",
+        "bio": "Walter Scott James and Allnight Esquire spin oldies from the 50s through the 90s, like a night at the old school dance, with live shows and syndicated programming.",
+        "email": "",
+        "gallery": []
+      }
+    ]
+  },
+  "HOSTS": [
+    {
+      "name": "Tony Stuart",
+      "show": "Morning Wake Up Call · 8 Days This Week",
+      "image": "/images/tony-stuart.jpg",
+      "showSlug": "morning-wake-up-call"
+    },
+    {
+      "name": "Ella Mack",
+      "show": "Weekdays 3–6 PM",
+      "image": "/images/ella.jpeg",
+      "showSlug": "ella-mack"
+    },
+    {
+      "name": "Rob McConnell",
+      "show": "The 'X' Zone",
+      "image": "/images/hosts/rob-mcconnell.jpg",
+      "showSlug": "x-zone-radio"
+    },
+    {
+      "name": "Aaron Badgley",
+      "show": "8 Days This Week",
+      "image": "/images/8-days-this-week.jpg",
+      "showSlug": "8-days-this-week"
+    },
+    {
+      "name": "Larry Love",
+      "show": "Musicology",
+      "image": "/images/musicology.png",
+      "showSlug": "musicology"
+    },
+    {
+      "name": "Robert E Sox",
+      "show": "Rock N Roll Bandstand",
+      "image": "/images/hosts/robert-e-sox.jpg",
+      "showSlug": "rock-n-roll-bandstand"
+    },
+    {
+      "name": "Walter Scott James",
+      "show": "Old School Dance",
+      "image": "/images/old-school-dance.png",
+      "showSlug": "old-school-dance"
+    },
+    {
+      "name": "Allnight Esquire",
+      "show": "Old School Dance",
+      "image": "/images/old-school-dance.png",
+      "showSlug": "old-school-dance"
+    }
+  ],
+  "STORY": [
+    {
+      "year": "1967",
+      "title": "1220 CHSC goes on air",
+      "text": "Founded by Robert (Bob) Redmond on Queenston Street in St. Catharines — home to a \"who’s who\" of Niagara radio for over four decades."
+    },
+    {
+      "year": "2010",
+      "title": "An era closes",
+      "text": "After years under various ownership groups, 1220 CHSC signs off."
+    },
+    {
+      "year": "Today",
+      "title": "Classic 1220 CFAJ",
+      "text": "Hometown radio returns to 1220 AM with the best of the 60’s, 70’s and 80’s for St. Catharines and Thorold."
+    }
+  ],
+  "TRIBUTE": {
+    "name": "John Larocque, \"The Mayor of the Morning\"",
+    "text": "A tireless supporter of St. Catharines, seen at hundreds of events each year. Rotary Paul Harris Fellow, Canada 125 Medal (1993), St. Catharines Citizen of the Year (1997) and Queen's Golden Jubilee Medal (2003). Classic 1220 proudly carries his legacy, and that of 1220 CHSC."
+  },
+  "ABOUT_HISTORY": [
+    "Classic 1220 CFAJ AM serves St. Catharines, Thorold and the surrounding area in the beautiful Niagara Region.",
+    "Our predecessor, 1220 CHSC, was founded by Robert (Bob) Redmond on Queenston Street in St. Catharines and operated from 1967 to 2010. For over four decades it was home to a “who’s who” of Niagara radio personalities and staff.",
+    "Classic 1220 brings hometown radio back to 1220 AM with the best of the 60’s, 70’s and 80’s music, together with the news, sports and events that affect your daily life here and around the Golden Horseshoe.",
+    "Thank you for making Classic 1220 your hometown radio station. After all, we’re All About This Town."
+  ],
+  "BUMPERS": [
+    "/images/bumper-1.png",
+    "/images/bumper-2.png",
+    "/images/bumper-3.png",
+    "/images/bumper-4.png"
+  ],
+  "CAREERS": [
+    {
+      "title": "Sales Team Member",
+      "text": "Join a dynamic sales team where your passion for broadcasting meets innovation, creativity and community."
+    }
+  ],
+  "PRIVACY": [
+    [
+      "Information we collect",
+      "We collect information you give us when you subscribe, send an enquiry or apply for a position, along with general website usage data such as pages visited."
+    ],
+    [
+      "Cookies and analytics",
+      "This website may use cookies and analytics tools, such as Google Analytics, to understand how the site is used. You can disable cookies in your browser settings."
+    ],
+    [
+      "How we use your information",
+      "We use it to respond to enquiries, send the newsletter, contests and special offers you asked for, and improve the website. We do not sell your personal information."
+    ],
+    [
+      "Security and transfers",
+      "We take reasonable steps to protect your information. Some service providers may process data outside Canada."
+    ],
+    [
+      "Third-party links",
+      "Our site links to other websites (TuneIn, sponsors, traffic and weather services). We are not responsible for their privacy practices."
+    ],
+    [
+      "Your rights",
+      "You may ask to access, correct or delete your personal information, or unsubscribe at any time, by contacting info@classic1220.ca."
+    ],
+    [
+      "Changes to this policy",
+      "We may update this policy from time to time. The latest version is always on this page."
+    ]
+  ],
+  "AD_OPTIONS": [
+    {
+      "id": "radio",
+      "chip": "Radio spots",
+      "tag": "ON AIR",
+      "onAir": true,
+      "spec": ":15 · :30 · :60",
+      "title": "Radio spots",
+      "blurb": "Your ad on 1220 AM during the shows your customers listen to. We can write and voice it for you."
+    },
+    {
+      "id": "sponsor",
+      "chip": "Show sponsorship",
+      "tag": "ON AIR",
+      "onAir": true,
+      "spec": "Per show",
+      "title": "Show sponsorship",
+      "blurb": "“Brought to you by” mentions on a favourite like Morning Wake Up Call, Old School Dance or From Memphis to Merseyside."
+    },
+    {
+      "id": "web",
+      "chip": "Website banners",
+      "tag": "ONLINE",
+      "onAir": false,
+      "spec": "728 × 90 · 300 × 250",
+      "title": "Website banners",
+      "blurb": "Leaderboard at the top of every page (A) or the sidebar beside local news and weather (B)."
+    },
+    {
+      "id": "mobile",
+      "chip": "Mobile banner",
+      "tag": "ONLINE",
+      "onAir": false,
+      "spec": "320 × 50",
+      "title": "Mobile banner",
+      "blurb": "Reach listeners on their phones as they check the schedule or tune in (C)."
+    },
+    {
+      "id": "listing",
+      "chip": "Featured listing",
+      "tag": "ONLINE",
+      "onAir": false,
+      "spec": "Community board",
+      "title": "Featured listing",
+      "blurb": "Pin your business, sale or event to the top of the Community board, with an optional on-air mention."
+    },
+    {
+      "id": "events",
+      "chip": "Event promotion",
+      "tag": "ON AIR + ONLINE",
+      "onAir": true,
+      "spec": "Campaign",
+      "title": "Event promotion",
+      "blurb": "A short burst of spots, banners and a listing to fill the room for your concert, opening or fundraiser."
+    }
+  ],
+  "AD_PACKAGES": [
+    {
+      "name": "Online Starter",
+      "short": "Online Starter",
+      "pitch": "Get your name on the site this month.",
+      "price": "",
+      "featured": false,
+      "items": [
+        "Sidebar banner (300 × 250)",
+        "Mobile banner (320 × 50)",
+        "Featured business listing"
+      ]
+    },
+    {
+      "name": "On Air + Online",
+      "short": "On Air + Online",
+      "pitch": "Heard on 1220 AM and seen on every page.",
+      "price": "",
+      "featured": true,
+      "items": [
+        "Weekly radio spots",
+        "Leaderboard banner (728 × 90)",
+        "Mobile banner (320 × 50)",
+        "Free ad production for your spot"
+      ]
+    },
+    {
+      "name": "Presenting Sponsor",
+      "short": "Presenting Sponsor",
+      "pitch": "Own a show your customers love.",
+      "price": "",
+      "featured": false,
+      "items": [
+        "“Presented by” on a show you pick",
+        "Logo on that show’s page",
+        "Everything in On Air + Online"
+      ]
+    }
+  ],
+  "AD_WHY": [
+    {
+      "stat": "2 hrs",
+      "icon": "",
+      "title": "Close to the moment of purchase",
+      "text": "Radio reaches consumers within about two hours of their largest daily purchase."
+    },
+    {
+      "stat": "",
+      "icon": "💲",
+      "title": "Costs less than other major media",
+      "text": "Campaigns are sized to your budget, from a single banner to a full on-air schedule."
+    },
+    {
+      "stat": "",
+      "icon": "📍",
+      "title": "Truly local to Niagara",
+      "text": "Your message reaches listeners in St. Catharines, Thorold and across the region, on air and online."
+    }
+  ],
+  "AD_STEPS": [
+    {
+      "title": "Tell us about your business",
+      "text": "Fill in the form or call the sales line. We’ll ask who your customers are and what you want to spend."
+    },
+    {
+      "title": "We build your campaign",
+      "text": "Send your banner and script, or let our team write and voice your spot."
+    },
+    {
+      "title": "Go live across Niagara",
+      "text": "Your ad runs on 1220 AM and classic1220.ca, and we keep you posted on how it’s doing."
+    }
+  ],
+  "AD_BUDGETS": [
+    "Not sure yet — help me decide",
+    "Under $500",
+    "$500 – $1,500",
+    "Over $1,500"
+  ],
+  "AD_POINTS": [
+    {
+      "title": "Reach buyers at the right time",
+      "text": "Radio regularly reaches consumers within two hours of their largest purchase of the day — in-store or online."
+    },
+    {
+      "title": "Costs less",
+      "text": "Radio advertising costs less than any other major form of advertising."
+    },
+    {
+      "title": "The true mobile medium",
+      "text": "In the car, at work and at play — radio goes wherever your customers go."
+    },
+    {
+      "title": "Website ad banners",
+      "text": "Put your brand in front of a targeted Niagara audience interested in local news, events and businesses."
+    }
+  ],
+  "AD_PLACEMENTS": {
+    "leaderboard": {
+      "banner": {
+        "src": "",
+        "href": "",
+        "alt": ""
+      }
+    },
+    "rectangle": {
+      "banner": {
+        "src": "",
+        "href": "",
+        "alt": ""
+      }
+    }
+  },
+  "SPONSORS": [
+    {
+      "name": "CheckSite Websites & SEO",
+      "image": "/images/checksite.png",
+      "href": "https://checksite.ca"
+    },
+    {
+      "name": "Immigration & Visa Consulting",
+      "image": "/images/icc.png",
+      "href": "https://iccimmigration.ca/"
+    },
+    {
+      "name": "ITC School",
+      "image": "/images/itcschool.png",
+      "href": "https://ictschools.com/"
+    },
+    {
+      "name": "Little Peter and the Elegants",
+      "image": "/images/little-peter.png",
+      "href": "https://www.littlepeterandtheelegants.com/"
+    }
+  ],
+  "TRAFFIC": [
+    {
+      "title": "Niagara Falls bridges",
+      "image": "/images/traffic-niagara.webp",
+      "href": "https://www.niagarafallsbridges.com/"
+    },
+    {
+      "title": "St. Lawrence Seaway bridge status",
+      "image": "/images/traffic-seaway.webp",
+      "href": "https://greatlakes-seaway.com/en/recreational-boating/bridge-status/"
+    }
+  ],
+  "LIVE_VALUES": {
+    "border": {
+      "intoUS": [
+        {
+          "name": "Peace Bridge",
+          "note": "Fort Erie – Buffalo",
+          "minutes": 10,
+          "level": "ok"
+        },
+        {
+          "name": "Rainbow Bridge",
+          "note": "Niagara Falls",
+          "minutes": 25,
+          "level": "warn"
+        },
+        {
+          "name": "Lewiston–Queenston",
+          "note": "Queenston",
+          "minutes": 40,
+          "level": "bad"
+        },
+        {
+          "name": "Whirlpool Bridge",
+          "note": "NEXUS only",
+          "minutes": 5,
+          "level": "ok"
+        }
+      ],
+      "intoCanada": [
+        {
+          "name": "Peace Bridge",
+          "note": "Buffalo – Fort Erie",
+          "minutes": 15,
+          "level": "ok"
+        },
+        {
+          "name": "Rainbow Bridge",
+          "note": "Niagara Falls",
+          "minutes": 20,
+          "level": "warn"
+        },
+        {
+          "name": "Lewiston–Queenston",
+          "note": "Lewiston",
+          "minutes": 10,
+          "level": "ok"
+        },
+        {
+          "name": "Whirlpool Bridge",
+          "note": "NEXUS only",
+          "minutes": 5,
+          "level": "ok"
+        }
+      ]
+    },
+    "canal": [
+      {
+        "number": "1",
+        "name": "Lakeshore Road",
+        "note": "St. Catharines",
+        "level": "ok",
+        "status": "Available"
+      },
+      {
+        "number": "4",
+        "name": "Queenston Street",
+        "note": "Homer Lift Bridge",
+        "level": "warn",
+        "status": "Raising soon"
+      },
+      {
+        "number": "5",
+        "name": "Glendale Avenue",
+        "note": "St. Catharines",
+        "level": "bad",
+        "status": "Up · vessel"
+      },
+      {
+        "number": "11",
+        "name": "Highway 20",
+        "note": "Allanburg",
+        "level": "ok",
+        "status": "Available"
+      },
+      {
+        "number": "21",
+        "name": "Clarence Street",
+        "note": "Port Colborne",
+        "level": "ok",
+        "status": "Available"
+      }
+    ],
+    "markets": [
+      {
+        "name": "S&P/TSX",
+        "value": "30,412.18",
+        "changePct": 0.42,
+        "history": [
+          50,
+          52,
+          51,
+          54,
+          53,
+          56,
+          55,
+          58
+        ]
+      },
+      {
+        "name": "S&P 500",
+        "value": "6,871.40",
+        "changePct": 0.31,
+        "history": [
+          50,
+          51,
+          53,
+          52,
+          54,
+          55,
+          54,
+          57
+        ]
+      },
+      {
+        "name": "Dow Jones",
+        "value": "47,236.55",
+        "changePct": -0.12,
+        "history": [
+          58,
+          57,
+          58,
+          56,
+          55,
+          56,
+          54,
+          53
+        ]
+      },
+      {
+        "name": "CAD / USD",
+        "value": "0.7184",
+        "changePct": 0.08,
+        "history": [
+          50,
+          50,
+          51,
+          51,
+          50,
+          52,
+          52,
+          53
+        ]
+      },
+      {
+        "name": "Gold (oz)",
+        "value": "US$4,012",
+        "changePct": 0.65,
+        "history": [
+          48,
+          50,
+          49,
+          52,
+          53,
+          55,
+          56,
+          58
+        ]
+      },
+      {
+        "name": "Crude oil",
+        "value": "US$61.30",
+        "changePct": -1.1,
+        "history": [
+          60,
+          58,
+          59,
+          56,
+          55,
+          53,
+          54,
+          51
+        ]
+      }
+    ],
+    "traffic": [
+      {
+        "name": "QEW · Garden City Skyway",
+        "note": "Toronto-bound · moving well",
+        "level": "ok",
+        "status": "Clear"
+      },
+      {
+        "name": "QEW at Glendale Ave",
+        "note": "Fort Erie-bound · lane closure",
+        "level": "warn",
+        "status": "Slow"
+      },
+      {
+        "name": "Highway 406",
+        "note": "St. Catharines ↔ Welland",
+        "level": "ok",
+        "status": "Clear"
+      },
+      {
+        "name": "Highway 405",
+        "note": "To Lewiston–Queenston",
+        "level": "bad",
+        "status": "Delays"
+      }
+    ],
+    "gas": {
+      "todayCents": 142.9,
+      "tomorrowChangeCents": 2
+    },
+    "scores": [
+      {
+        "status": "FINAL",
+        "live": false,
+        "match": "Maple Leafs vs Bruins",
+        "score": "4–2"
+      },
+      {
+        "status": "7:30 PM",
+        "live": true,
+        "match": "Raptors vs Celtics",
+        "score": "Tonight"
+      },
+      {
+        "status": "SAT",
+        "live": true,
+        "match": "Local hockey: [TEAM] vs [TEAM]",
+        "score": "—"
+      }
+    ]
+  }
+}
