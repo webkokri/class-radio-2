@@ -55,6 +55,47 @@ export async function setContent(key, value, { draft = false } = {}) {
 }
 
 const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS c1220_articles (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, slug VARCHAR(190) NOT NULL UNIQUE, title VARCHAR(300) NOT NULL,
+     dek TEXT, category VARCHAR(80) NOT NULL DEFAULT 'Local', tags TEXT, content LONGTEXT,
+     hero_image VARCHAR(500), status VARCHAR(20) NOT NULL DEFAULT 'draft', author VARCHAR(200),
+     published_at VARCHAR(40), created_at VARCHAR(40) NOT NULL, updated_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_autoblog_log (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, created_at VARCHAR(40) NOT NULL, source VARCHAR(10) NOT NULL DEFAULT 'auto',
+     topic VARCHAR(300), status VARCHAR(10) NOT NULL, title VARCHAR(300), article_id VARCHAR(36), message TEXT,
+     model VARCHAR(60), input_tokens INT, output_tokens INT)`,
+  `CREATE TABLE IF NOT EXISTS c1220_ad_products (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, name VARCHAR(160) NOT NULL, placement VARCHAR(20) NOT NULL, days INT NOT NULL,
+     price_cents INT NOT NULL DEFAULT 0, description VARCHAR(400), active INT NOT NULL DEFAULT 0, created_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_ad_orders (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, token VARCHAR(64) NOT NULL UNIQUE, status VARCHAR(20) NOT NULL,
+     product_name VARCHAR(160) NOT NULL, placement VARCHAR(20) NOT NULL, days INT NOT NULL,
+     price_cents INT NOT NULL, tax_cents INT NOT NULL, total_cents INT NOT NULL, currency VARCHAR(3) NOT NULL,
+     business VARCHAR(200) NOT NULL, contact_name VARCHAR(200) NOT NULL, email VARCHAR(255) NOT NULL, phone VARCHAR(60),
+     link VARCHAR(500) NOT NULL, image VARCHAR(500) NOT NULL, alt VARCHAR(200), start_on VARCHAR(10) NOT NULL, notes TEXT,
+     stripe_session VARCHAR(120), stripe_payment VARCHAR(120), paid_at VARCHAR(40), refunded_at VARCHAR(40),
+     reviewed_by VARCHAR(255), reviewed_at VARCHAR(40), review_note VARCHAR(600), campaign_id VARCHAR(36), created_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_settings (
+     setting_key VARCHAR(100) NOT NULL PRIMARY KEY, setting_value LONGTEXT NOT NULL, updated_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_schedule (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, show_name VARCHAR(200) NOT NULL, host VARCHAR(200), show_slug VARCHAR(120),
+     days VARCHAR(20) NOT NULL, start_time VARCHAR(5) NOT NULL, end_time VARCHAR(5) NOT NULL, active INT NOT NULL DEFAULT 1, created_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_tracks (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, title VARCHAR(300) NOT NULL, artist VARCHAR(300), source VARCHAR(20) NOT NULL, created_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_requests (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, name VARCHAR(120) NOT NULL, song VARCHAR(200) NOT NULL, artist VARCHAR(200),
+     dedication TEXT, status VARCHAR(12) NOT NULL DEFAULT 'new', created_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_episodes (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, title VARCHAR(300) NOT NULL, show_name VARCHAR(200), description TEXT, audio_url VARCHAR(700) NOT NULL,
+     image VARCHAR(500), duration VARCHAR(20), published_on VARCHAR(10), active INT NOT NULL DEFAULT 1, plays INT NOT NULL DEFAULT 0, created_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_announcements (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, message VARCHAR(400) NOT NULL, link VARCHAR(500), level VARCHAR(12) NOT NULL DEFAULT 'info',
+     starts_on VARCHAR(10), ends_on VARCHAR(10), active INT NOT NULL DEFAULT 1, created_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_campaigns (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, advertiser VARCHAR(200) NOT NULL, placement VARCHAR(20) NOT NULL, image VARCHAR(500) NOT NULL, link VARCHAR(500),
+     alt VARCHAR(200), starts_on VARCHAR(10), ends_on VARCHAR(10), active INT NOT NULL DEFAULT 1, impressions INT NOT NULL DEFAULT 0, clicks INT NOT NULL DEFAULT 0, created_at VARCHAR(40) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS c1220_listens (
+     id VARCHAR(36) NOT NULL PRIMARY KEY, day VARCHAR(10) NOT NULL, started_at VARCHAR(40) NOT NULL, last_seen VARCHAR(40) NOT NULL, seconds INT NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS c1220_pages (
      id VARCHAR(36) NOT NULL PRIMARY KEY, slug VARCHAR(120) NOT NULL UNIQUE, title VARCHAR(300) NOT NULL,
      status VARCHAR(20) NOT NULL DEFAULT 'draft', tree LONGTEXT, draft_tree LONGTEXT, settings TEXT,
@@ -88,3 +129,16 @@ export async function ensureSchema() {
 export async function logActivity(email, action, target = '') {
   try { await run('INSERT INTO c1220_activity (id, admin_email, action, target, created_at) VALUES (?, ?, ?, ?, ?)', [uuid(), email, action, String(target).slice(0, 300), now()]); } catch { /* never block on logging */ }
 }
+
+// ---- generic JSON settings (key → value) ----
+export async function getSetting(key, fallback = null) {
+  const r = await one('SELECT setting_value FROM c1220_settings WHERE setting_key = ?', [key]);
+  if (!r) return fallback;
+  try { return JSON.parse(r.setting_value); } catch { return fallback; }
+}
+export async function setSetting(key, value) {
+  const json = JSON.stringify(value);
+  if (await one('SELECT setting_key FROM c1220_settings WHERE setting_key = ?', [key])) await run('UPDATE c1220_settings SET setting_value = ?, updated_at = ? WHERE setting_key = ?', [json, now(), key]);
+  else await run('INSERT INTO c1220_settings (setting_key, setting_value, updated_at) VALUES (?, ?, ?)', [key, json, now()]);
+}
+export const delSetting = (key) => run('DELETE FROM c1220_settings WHERE setting_key = ?', [key]);

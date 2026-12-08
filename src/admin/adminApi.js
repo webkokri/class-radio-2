@@ -20,6 +20,7 @@ export const adminApi = {
   post: (p, body) => call(p, { method: 'POST', body: body ?? {} }),
   put: (p, body) => call(p, { method: 'PUT', body: body ?? {} }),
   del: (p) => call(p, { method: 'DELETE' }),
+  uploadAudio: (file) => call(`/radio/audio?filename=${encodeURIComponent(file.name)}`, { method: 'POST', raw: file, headers: { 'Content-Type': 'application/octet-stream' } }),
   upload: (file) => call(`/media?filename=${encodeURIComponent(file.name)}`, { method: 'POST', raw: file, headers: { 'Content-Type': 'application/octet-stream' } }),
 };
 

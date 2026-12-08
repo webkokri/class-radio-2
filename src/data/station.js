@@ -32,6 +32,7 @@ export let STATION = {
 export let NAV = [
   { label: 'On Air', href: '/on-air' },
   { label: 'Hosts', href: '/hosts' },
+  { label: 'News', href: '/news' },
   { label: 'About Us', href: '/about-us' },
   { label: 'Advertise', href: '/advertise' },
   { label: 'Careers', href: '/careers' },

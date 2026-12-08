@@ -52,3 +52,6 @@ html.pb-canvas, html.pb-canvas body { background: #fff; }
 /* the editor never hides content waiting for scroll */
 .pb-canvas .reveal { opacity: 1 !important; transform: none !important; }
 
+.pb-canvas .pb-w-recentTracks .pb-hint-quiet, .pb-canvas .pb-w-latestNews .pb-hint-quiet { min-height: 70px; display: block; }
+.pb-canvas .pb-w-latestNews .pb-hint-quiet::before { content: 'Latest news — appears once articles are published'; color: #71717a; font-size: 14px; }
+.pb-canvas .pb-w-recentTracks .pb-hint-quiet::before { content: 'Recently played — appears once songs are logged'; color: #71717a; font-size: 14px; }

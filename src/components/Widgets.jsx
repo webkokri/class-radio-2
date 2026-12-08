@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AD_PLACEMENTS, WEATHER_CITIES, fetchWeather } from '../data/live.js';
 import { useLiveData } from '../hooks/useLiveData.js';
+import { useRadio } from '../lib/radio.js';
+import AdCarousel from './AdCarousel.jsx';
 
 const SKY_ICON = { sun: '☀️', partly: '⛅', cloud: '☁️', fog: '🌫️', rain: '🌧️', snow: '❄️', storm: '⛈️' };
 const BORDER_LABEL = { ok: 'Light', warn: 'Moderate', bad: 'Heavy' };
@@ -28,16 +30,19 @@ function Widget({ title, meta, children, sample }) {
 /* ---------- Advertisement placement ---------- */
 export function AdSlot({ size = 'rectangle', pitch }) {
   const cfg = AD_PLACEMENTS[size];
+  // booked campaigns take the slot (several rotate); otherwise the banner set under Site content, or the "Book this spot" card
+  const radio = useRadio();
+  const campaigns = radio?.ads?.[size] || [];
+  const booking = !!radio?.booking;
+  const banners = campaigns.length ? campaigns : cfg.banner?.src ? [cfg.banner] : [];
   const cls = size === 'leaderboard' ? 'ad-leaderboard' : 'ad-rectangle';
   return (
     <div className="ad-wrap">
       <div className="ad-label">ADVERTISEMENT</div>
-      {cfg.banner?.src ? (
-        <a href={cfg.banner.href} target="_blank" rel="noopener sponsored" className={cls} style={{ display: 'block' }}>
-          <img src={cfg.banner.src} alt={cfg.banner.alt} className="ad-banner-img" />
-        </a>
+      {banners.length ? (
+        <AdCarousel key={banners.map((x) => x.id || x.src).join()} banners={banners} size={size} />
       ) : (
-        <Link to="/advertise" className={`ad-slot ${cls}`}>
+        <Link to={booking ? `/book-ad?slot=${size}` : '/advertise'} className={`ad-slot ${cls}`}>
           <strong>{pitch ?? 'Your business could be here'}</strong>
           <small>{cfg.size.replace('×', '×')} {size === 'leaderboard' ? 'leaderboard · seen on every page' : 'sidebar'}</small>
           <em>Book this spot →</em>

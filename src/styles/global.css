@@ -1049,3 +1049,73 @@ a, a:hover, a:focus-visible { text-decoration: none; }
 .summary__list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; animation: chip-in 0.3s ease both; }
 .summary__list button { border: 0; background: var(--line); color: var(--text); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 12px; }
 .summary__list button:hover { background: var(--bad-bg); color: var(--bad-fg); }
+
+/* ---------- Player bar, announcements, schedule, podcasts ---------- */
+.playerbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 95; display: flex; align-items: center; gap: 14px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #2e1460, #1a0f2e); color: #fff; box-shadow: 0 -10px 30px -18px rgba(0,0,0,.6); }
+.playerbar__btn { width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; background: var(--grad-btn); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.playerbar__meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.playerbar__title, .playerbar__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.playerbar__title { font-weight: 800; } .playerbar__sub { font-size: 13px; color: #cbbbe8; }
+.playerbar__live { font-style: normal; font-size: 10px; letter-spacing: .12em; margin-right: 8px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.16); }
+.playerbar__live.is-on { background: #d2263a; }
+.playerbar__seek { display: flex; align-items: center; gap: 8px; font-size: 12px; flex: 1; max-width: 420px; }
+.playerbar__seek input { flex: 1; accent-color: #f7941d; }
+.playerbar__vol { width: 100px; accent-color: #f7941d; }
+.playerbar__close { border: 0; background: transparent; color: #fff; cursor: pointer; display: grid; place-items: center; }
+body:has(.playerbar) .footer { padding-bottom: 110px; }
+body:has(.playerbar) .c1220-editbtn { bottom: 84px; }
+@media (max-width: 700px) { .playerbar__vol, .playerbar__seek span { display: none; } .playerbar__seek { max-width: 110px; } }
+.announce { background: #3e1c78; color: #fff; font-size: 14px; }
+.announce--alert { background: #b3202f; } .announce--contest { background: #b45f06; }
+.announce__inner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.announce__inner span { flex: 1; } .announce__inner a { color: #fff; font-weight: 800; }
+.announce__inner button { border: 0; background: transparent; color: #fff; cursor: pointer; }
+.sched { margin: 0; padding: 8px 22px; list-style: none; }
+.sched__row { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-top: 1px solid var(--line); }
+.sched__row:first-child { border-top: 0; }
+.sched__time { width: 170px; flex: none; font-weight: 700; color: var(--accent); font-size: 14px; }
+.sched__show { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.sched__row.is-on { background: var(--card); }
+@media (max-width: 600px) { .sched__row { flex-wrap: wrap; gap: 4px 12px; } .sched__time { width: 100%; } }
+.request { max-width: 720px; margin: 0 auto; }
+.episode { overflow: hidden; display: flex; flex-direction: column; }
+.episode > img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.episode__body { padding: 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.episode__foot { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+.sched__art { width: 56px; height: 56px; flex: none; border-radius: 12px; object-fit: cover; }
+
+/* ---------- News articles ---------- */
+.newscard { text-decoration: none; color: inherit; }
+.article { max-width: 780px; display: flex; flex-direction: column; gap: 14px; padding-top: 48px; padding-bottom: 64px; }
+.article__dek { font-size: 20px; line-height: 1.5; margin: 0; color: var(--muted); }
+.article__hero { width: 100%; border-radius: var(--radius-md); aspect-ratio: 16/9; object-fit: cover; }
+.article__body { font-size: 17px; line-height: 1.75; } .article__body h2 { margin-top: 1.4em; } .article__body a { color: var(--accent); font-weight: 600; }
+.article__body blockquote { margin: 20px 0; padding-left: 18px; border-left: 4px solid var(--magenta); font-size: 20px; }
+
+/* ---------- Online ad booking ---------- */
+.slotpick { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.slotpick.is-on { outline: 3px solid var(--magenta); }
+.mini { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 8px 14px 34px 18px; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.mini i { display: block; border-radius: 3px; background: var(--line); }
+.mini__top, .mini__lead, .mini__foot { grid-column: 1 / -1; }
+.mini--leaderboard .mini__lead, .mini--rectangle .mini__rect, .mini--footer .mini__foot { background: var(--grad-btn); }
+.checkout { align-self: flex-start; }
+.checkout__row { display: flex; justify-content: space-between; gap: 12px; }
+.checkout__total { border-top: 1px solid var(--line); padding-top: 10px; font-size: 20px; }
+.steps-line { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.steps-line li { flex: 1; text-align: center; font-size: 12px; font-weight: 700; padding-top: 10px; border-top: 4px solid var(--line); color: var(--muted); }
+.steps-line li.done { border-top-color: var(--magenta); color: var(--text); }
+
+/* ---------- Rotating ad banners ---------- */
+.adcar { position: relative; overflow: hidden; border-radius: 12px; max-width: 100%; background: var(--card); }
+.adcar--leaderboard { width: 728px; aspect-ratio: 728 / 90; }
+.adcar--rectangle { width: 300px; aspect-ratio: 300 / 250; }
+.adcar--footer { width: 1000px; aspect-ratio: 1000 / 200; }
+.adcar__slide { position: absolute; inset: 0; opacity: 0; transform: translateX(8%) scale(0.98); pointer-events: none; transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.adcar__slide.is-out { transform: translateX(-8%) scale(0.98); }
+.adcar__slide.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.adcar__slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.adcar__dots { position: absolute; right: 8px; bottom: 6px; display: flex; gap: 5px; padding: 3px 6px; border-radius: 999px; background: rgba(0,0,0,.4); }
+.adcar__dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.55); cursor: pointer; transition: width .3s; }
+.adcar__dots button.is-on { width: 18px; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .adcar__slide { transition: none; transform: none !important; } }

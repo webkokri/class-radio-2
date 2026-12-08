@@ -4,7 +4,9 @@ import { PlayerProvider } from './context/PlayerContext.jsx';
 import { useTheme } from './hooks/useTheme.js';
 import { ScrollProgress, useScrollReveal } from './components/Effects.jsx';
 import SiteChrome from './components/SiteChrome.jsx';
+import PlayerBar from './components/PlayerBar.jsx';
 import ShowDetail from './pages/ShowDetail.jsx';
+import Article from './pages/Article.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { BuiltinPage, CustomPage } from './builder/Pages.jsx';
 import CanvasEditor from './builder/CanvasEditor.jsx';
@@ -24,6 +26,11 @@ const TITLES = {
   '/contact': 'Contact',
   '/traffic': 'Local Traffic',
   '/privacy-policy': 'Privacy Policy',
+  '/schedule': 'Schedule',
+  '/podcasts': 'Podcasts',
+  '/requests': 'Song Requests',
+  '/news': 'News',
+  '/book-ad': 'Book an Ad',
 };
 
 /* Scroll to top (or to #hash) and set the page title on every navigation. */
@@ -32,7 +39,7 @@ function RouteEffects() {
   useEffect(() => {
     const path = pathname.replace(/\/$/, '') || '/';
     const show = path.startsWith('/on-air/') ? getShow(path.split('/')[2]) : null;
-    const title = show ? show.name : TITLES[path] || 'Page not found';
+    const title = show ? show.name : TITLES[path] || (path.startsWith('/news/') ? 'News' : 'Page not found');
     document.title = `${title} — Classic 1220 AM CFAJ`;
     if (hash) {
       requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
@@ -76,12 +83,14 @@ export default function App() {
                 <Route key={key} path={key === 'home' ? '/' : `/${key}`} element={<BuiltinPage key={key} slug={key} />} />
               ))}
               <Route path="/on-air/:slug" element={<ShowDetail />} />
+              <Route path="/news/:slug" element={<Article />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           )}
         </main>
       </SiteChrome>
       <EditBar />
+      <PlayerBar />
     </PlayerProvider>
   );
 }

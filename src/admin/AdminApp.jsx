@@ -3,14 +3,32 @@ import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigat
 import { adminApi } from './adminApi.js';
 import { ToastProvider, useLoad } from './ui.jsx';
 import { Account, Activity, ContentEdit, ContentList, Dashboard, Leads, MediaPage, Subscribers, Users } from './pages.jsx';
+import { Announcements, Campaigns, OnAirDesk, Podcasts, Requests, Schedule, Streams } from './Radio.jsx';
+import { ShowsManager, TeamManager } from './Team.jsx';
+import { ArticleEdit, Articles } from './Articles.jsx';
+import { AdOrders, AdPricing } from './Ads.jsx';
 import './admin.css';
 
 const PageBuilder = lazy(() => import('./PageBuilder.jsx'));
 const PagesList = lazy(() => import('./PagesList.jsx'));
+const AutoBlog = lazy(() => import('./AutoBlog.jsx'));
 
 const I = ({ d }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const NAV = [
   ['/admin', 'Dashboard', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z', true],
+  ['/admin/on-air', 'On air', 'M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.2 7.8a6 6 0 0 1 0 8.5M7.8 16.2a6 6 0 0 1 0-8.5M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2'],
+  ['/admin/streams', 'Streams', 'M4 12h2M8 8v8M12 4v16M16 8v8M20 11v2'],
+  ['/admin/shows', 'Shows', 'M4 6h16v10H4zM8 20h8M12 16v4M10 9l5 2-5 2z'],
+  ['/admin/team', 'Team', 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'],
+  ['/admin/schedule', 'Schedule', 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4'],
+  ['/admin/requests', 'Song requests', 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'],
+  ['/admin/podcasts', 'Podcasts', 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8 21h8'],
+  ['/admin/articles', 'Articles', 'M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM8 9h8M8 13h8M8 17h4'],
+  ['/admin/autoblog', 'AI blog', 'M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z', false, null, 'admin'],
+  ['/admin/ad-orders', 'Ad orders', 'M3 6h18v12H3zM3 10h18M7 15h4', false, 'orders'],
+  ['/admin/ad-pricing', 'Ad pricing', 'M12 2v20M17 6.5C16 5 14.3 4.5 12 4.5c-2.8 0-5 1.4-5 3.6 0 5 10 2.6 10 7.6 0 2.3-2.2 3.8-5 3.8-2.4 0-4.300-.8-5.3-2.3'],
+  ['/admin/announcements', 'Announcements', 'M3 10v4h3l9 5V5l-9 5zM18 8a5 5 0 0 1 0 8'],
+  ['/admin/campaigns', 'Ad campaigns', 'M3 5h18v14H3zM7 15l3-6 3 6M8 13h4M16 9v6'],
   ['/admin/pages', 'Page editor', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
   ['/admin/content', 'Site content', 'M3 5h18v6H3zM3 15h8v4H3zM15 15h6v4h-6z'],
   ['/admin/media', 'Media', 'M3 5h18v14H3zM8 11l3 3 2-2 4 4M8.5 9.5h.01'],
@@ -97,6 +115,20 @@ function Shell() {
           <Route path="content" element={<ContentList />} />
           <Route path="content/:key" element={<ContentEdit />} />
           <Route path="media" element={<MediaPage />} />
+          <Route path="on-air" element={<OnAirDesk />} />
+          <Route path="streams" element={<Streams admin={admin} />} />
+          <Route path="schedule" element={<Schedule />} />
+          <Route path="shows" element={<ShowsManager />} />
+          <Route path="team" element={<TeamManager />} />
+          <Route path="requests" element={<Requests />} />
+          <Route path="podcasts" element={<Podcasts />} />
+          <Route path="announcements" element={<Announcements />} />
+          <Route path="campaigns" element={<Campaigns />} />
+          <Route path="articles" element={<Articles />} />
+          <Route path="articles/:id" element={<ArticleEdit />} />
+          <Route path="autoblog" element={admin.role === 'admin' ? <Suspense fallback={null}><AutoBlog /></Suspense> : <Navigate to="/admin" replace />} />
+          <Route path="ad-orders" element={<AdOrders admin={admin} />} />
+          <Route path="ad-pricing" element={<AdPricing admin={admin} />} />
           <Route path="leads" element={<Leads />} />
           <Route path="subscribers" element={<Subscribers />} />
           <Route path="activity" element={<Activity />} />

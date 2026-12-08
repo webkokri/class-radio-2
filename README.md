@@ -4,7 +4,7 @@ The Classic 1220 gradient design as a React project. It has a light/dark theme s
 
 ## Studio CMS (backend)
 
-Pages (visual editor), content, media, enquiries and subscribers are managed at `/admin`. Setup: [backend/README.md](backend/README.md).
+The radio station (streams, schedule, now playing, requests, podcasts, announcements, ads), pages (visual editor), content, media, enquiries and subscribers are managed at `/admin`. Setup: [backend/README.md](backend/README.md).
 
 ## Getting started
 

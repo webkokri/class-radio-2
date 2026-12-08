@@ -4,6 +4,9 @@ import Hero from '../components/Hero.jsx';
 import { Subscribe } from '../components/Sections.jsx';
 import { PlayIcon } from '../components/ui.jsx';
 import * as B from '../site/blocks.jsx';
+import * as R from '../site/radioBlocks.jsx';
+import { LatestNews, NewsList } from '../site/newsBlocks.jsx';
+import { AdBooking } from '../site/booking.jsx';
 import { cleanCustomHtml, cleanHtml } from './sanitize.js';
 
 const A = ({ href, children, ...p }) => (/^(https?:|mailto:|tel:|#)/.test(href || '') ? <a href={href} {...p}>{children}</a> : <Link to={href || '/'} {...p}>{children}</Link>);
@@ -18,6 +21,7 @@ const SITE_BLOCKS = {
   privacy: B.PrivacyText, today: B.TodaySection, traffic: B.TrafficImages, adPoints: B.AdPoints, adHero: B.AdHero, adMap: B.AdMapSection,
   adWhy: B.AdWhy, adOptions: B.AdOptions, adPackages: B.AdPackages, adSteps: B.AdSteps, adQuote: B.AdQuote, cta: B.CtaBand,
   sponsors: B.SponsorStrip, adBanner: B.AdBanner,
+  newsList: NewsList, latestNews: LatestNews, adBooking: AdBooking, scheduleGrid: R.ScheduleGrid, recentTracks: R.RecentTracks, songRequest: R.SongRequest, episodes: R.Episodes,
 };
 
 function Video({ s, editor }) {
