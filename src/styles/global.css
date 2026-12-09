@@ -1123,7 +1123,7 @@ body:has(.playerbar) .c1220-editbtn { bottom: 84px; }
 /* ---------- Animated logo ---------- */
 .logo__mark { position: relative; display: block; flex: none; width: 52px; height: 55px; }
 .logo__body { position: absolute; inset: 0; display: block; transform-origin: 50% 55%; }
-.logo__mark .logo__img { display: block; }
+.logo__mark .logo__img { display: block; transition: transform 1s cubic-bezier(0.3, 0.9, 0.3, 1), filter 1s ease; }
 
 /* ---------- Logo weather ---------- */
 .lw-cap, .lw-umbrella, .lw-fall { position: absolute; pointer-events: none; }
@@ -1177,8 +1177,7 @@ body:has(.playerbar) .c1220-editbtn { bottom: 84px; }
 .lw-sun { right: -9px; top: -9px; width: 30px; height: 30px; fill: #ffc21a; filter: drop-shadow(0 0 5px rgba(255, 170, 0, 0.8)); }
 .lw-rays { fill: none; stroke: #ffab00; stroke-width: 2.8; stroke-linecap: round; transform-origin: 16px 16px; animation: lw-turn 3s linear infinite; }
 @keyframes lw-turn { to { transform: rotate(180deg); } }
-.logo__mark--sunny .logo__img { animation: lw-warm 1.5s ease-in-out infinite; }
-@keyframes lw-warm { 50% { filter: drop-shadow(0 0 9px rgba(255, 180, 0, 0.85)); transform: scale(1.05); } }
+.logo__mark--sunny .logo__img { filter: drop-shadow(0 0 9px rgba(255, 180, 0, 0.85)); transform: scale(1.04); }
 .lw-cloud { width: 34px; height: 21px; fill: #fff; stroke: #8fa6c4; stroke-width: 1.4; filter: drop-shadow(0 2px 2px rgba(40, 60, 100, 0.3)); }
 .lw-cloud--peek { right: -14px; top: 4px; animation: lw-drift 3s ease-in-out infinite alternate; }
 .lw-cloud--a { left: -10px; top: -7px; width: 38px; height: 23px; animation: lw-drift 3s ease-in-out infinite alternate; }
@@ -1195,8 +1194,7 @@ body:has(.playerbar) .c1220-editbtn { bottom: 84px; }
 .lw-mist i { position: absolute; left: 0; width: 62px; height: 8px; border-radius: 8px; background: rgba(214, 224, 238, 0.92); box-shadow: 0 0 6px 3px rgba(214, 224, 238, 0.8); animation: lw-mist 3s ease-in-out infinite alternate; }
 .lw-mist i:nth-child(1) { top: 0; } .lw-mist i:nth-child(2) { top: 17px; left: 16px; animation-direction: alternate-reverse; } .lw-mist i:nth-child(3) { top: 34px; left: 6px; }
 @keyframes lw-mist { from { transform: translateX(-8px); } to { transform: translateX(10px); } }
-.logo__mark--windy .logo__img { animation: lw-lean 0.7s ease-in-out infinite alternate; }
-@keyframes lw-lean { from { transform: rotate(4deg); } to { transform: rotate(12deg) translateX(2px); } }
+.logo__mark--windy .logo__img { transform: rotate(8deg) translateX(1px); }
 .lw-wind { inset: -4px -16px; }
 .lw-gust { position: absolute; left: 0; height: 2.5px; width: 22px; border-radius: 3px; background: linear-gradient(90deg, transparent, #4f9fe6); animation: lw-gust 0.9s ease-in infinite; }
 .lw-gust:nth-child(1) { top: 8px; } .lw-gust:nth-child(2) { top: 30px; width: 28px; animation-delay: 0.3s; } .lw-gust:nth-child(3) { top: 50px; animation-delay: 0.6s; }
@@ -1207,7 +1205,7 @@ body:has(.playerbar) .c1220-editbtn { bottom: 84px; }
 .lw-bolt { right: -9px; top: 10px; width: 15px; height: 24px; fill: #ffd400; stroke: #7a4b00; stroke-width: 1; filter: drop-shadow(0 0 6px #ffd400); animation: lw-flash 1.2s steps(1) infinite; }
 @keyframes lw-flash { 0% { opacity: 1; } 20% { opacity: 0.1; } 30% { opacity: 1; } 55% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .lw-rays, .lw-cloud, .lw-moon, .lw-stars i, .lw-mist i, .lw-gust, .lw-leaf, .lw-bolt, .logo__mark--sunny .logo__img, .logo__mark--windy .logo__img { animation: none; }
+  .lw-rays, .lw-cloud, .lw-moon, .lw-stars i, .lw-mist i, .lw-gust, .lw-leaf, .lw-bolt { animation: none; }
 }
 
 /* ---------- Light rain / snow behind the hero ---------- */
@@ -1220,3 +1218,9 @@ body:has(.playerbar) .c1220-editbtn { bottom: 84px; }
 .hslider__slide { position: relative; }
 .headline-weather { position: absolute; left: 0; z-index: 2; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .hero-weather--front { display: none; } }
+
+/* the weather overlay fades in and out as a whole while its parts keep moving */
+.logo__fx { position: absolute; inset: 0; display: block; pointer-events: none; opacity: 0; transform: scale(0.9); transition: opacity 1s ease, transform 1s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.logo__fx--on { opacity: 1; transform: none; }
+.logo__fx .lw-sky, .logo__fx .lw-cap, .logo__fx .lw-umbrella, .logo__fx .lw-shades, .logo__fx .lw-drink, .logo__fx .lw-fall { transition: none; }
+@starting-style { .logo__fx .lw-sky, .logo__fx .lw-cap, .logo__fx .lw-umbrella, .logo__fx .lw-shades, .logo__fx .lw-drink, .logo__fx .lw-fall { opacity: 1; translate: none; } }
