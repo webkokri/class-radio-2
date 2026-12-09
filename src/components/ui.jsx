@@ -55,8 +55,8 @@ export function SmartImage({ src, alt, className }) {
 export function Logo() {
   const [failed, setFailed] = useState(false);
   const weather = useLogoWeather();
-  const show = useLogoShow(!!weather.mood);
-  const mood = show ? weather.mood : '';
+  const show = useLogoShow(weather.mood);
+  const mood = show.visible ? show.mood : ''; // the logo itself eases back as soon as the fade-out starts
   return (
     <Link to="/" className="logo" aria-label={`${STATION.name} home`} title={weather.text || undefined}>
       {failed ? (
@@ -68,7 +68,11 @@ export function Logo() {
         <span className={`logo__mark ${mood ? `logo__mark--${mood}` : ''}`} aria-hidden="true">
           <span className="logo__body">
             <img src={STATION.logo} alt="" className="logo__img" onError={() => setFailed(true)} />
-            <LogoWeather mood={mood} />
+            {show.mounted && (
+              <span className={`logo__fx ${show.visible ? 'logo__fx--on' : ''}`}>
+                <LogoWeather mood={show.mood} />
+              </span>
+            )}
           </span>
         </span>
       )}
