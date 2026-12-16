@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STATION } from '../data/station.js';
 import { useLogoShow } from '../hooks/useLogoShow.js';
+import { useLogoAct } from '../hooks/useLogoAct.js';
 import { useLogoWeather } from '../hooks/useLogoWeather.js';
 import LogoWeather from './LogoWeather.jsx';
 
@@ -57,6 +58,7 @@ export function Logo() {
   const weather = useLogoWeather();
   const show = useLogoShow(weather.mood);
   const mood = show.visible ? show.mood : ''; // the logo itself eases back as soon as the fade-out starts
+  const act = useLogoAct();
   return (
     <Link to="/" className="logo" aria-label={`${STATION.name} home`} title={weather.text || undefined}>
       {failed ? (
@@ -65,7 +67,7 @@ export function Logo() {
           <span className="logo__big">1220</span>
         </span>
       ) : (
-        <span className={`logo__mark ${mood ? `logo__mark--${mood}` : ''}`} aria-hidden="true">
+        <span className={`logo__mark ${mood ? `logo__mark--${mood}` : ''} ${act ? `logo__mark--act-${act}` : ''}`} aria-hidden="true">
           <span className="logo__body">
             <img src={STATION.logo} alt="" className="logo__img" onError={() => setFailed(true)} />
             {show.mounted && (

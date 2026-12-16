@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { WEATHER_CITIES, fetchWeather } from '../data/live.js';
+import { useOccasion } from './useOccasion.js';
 
 /* The live weather in St. Catharines (Niagara, Ontario), shared by the logo and the hero background.
    `mood` is what the logo does; `falling` is what is actually coming down ('rain', 'snow' or '').
@@ -79,6 +80,11 @@ const subscribe = (f) => {
   };
 };
 
+/* On a Canadian occasion (data/occasions.js) the logo and hero celebrate it instead of showing the weather;
+   its mood is 'oc-ID'. Christmas keeps the snow falling. */
 export function useLogoWeather() {
-  return useSyncExternalStore(subscribe, () => state || NONE, () => NONE);
+  const weather = useSyncExternalStore(subscribe, () => state || NONE, () => NONE);
+  const occasion = useOccasion();
+  if (occasion) return { mood: `oc-${occasion.id}`, falling: occasion.falling || '', text: occasion.name };
+  return weather;
 }

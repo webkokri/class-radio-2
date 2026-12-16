@@ -1,4 +1,6 @@
-/* The weather drawn over the logo. */
+import LogoOccasion from './LogoOccasion.jsx';
+
+/* The weather (or, on a Canadian occasion, the celebration) drawn over the logo. */
 const Sun = () => (
   <svg className="lw-sky lw-sun" viewBox="0 0 32 32" aria-hidden="true">
     <g className="lw-rays">
@@ -25,6 +27,7 @@ const Umbrella = () => (
 );
 
 export default function LogoWeather({ mood }) {
+  if (mood?.startsWith('oc-')) return <LogoOccasion id={mood.slice(3)} />;
   if (mood === 'sunny') return <Sun />;
   if (mood === 'partly') {
     return (

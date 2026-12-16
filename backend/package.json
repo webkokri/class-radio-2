@@ -8,12 +8,15 @@
     "dev": "node --watch --env-file=.env server.mjs",
     "start": "node server.cjs",
     "seed": "node --env-file=.env scripts/seed.mjs",
-    "create-admin": "node --env-file=.env scripts/create-admin.mjs"
+    "create-admin": "node --env-file=.env scripts/create-admin.mjs",
+    "seed-news": "node --env-file=.env scripts/seed-news.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
     "@libsql/client": "^0.18.0",
     "mysql2": "^3.24.6"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

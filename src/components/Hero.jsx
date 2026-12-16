@@ -5,6 +5,7 @@ import { usePlayer } from '../context/PlayerContext.jsx';
 import { clock12, useRadio } from '../lib/radio.js';
 import { Equalizer, PauseIcon, PlayIcon } from './ui.jsx';
 import HeroWeather from './HeroWeather.jsx';
+import HeroOccasion from './HeroOccasion.jsx';
 import HeadlineWeather from './HeadlineWeather.jsx';
 import { useLogoWeather } from '../hooks/useLogoWeather.js';
 
@@ -88,6 +89,8 @@ export default function Hero({
       <div className="orb orb--b" aria-hidden="true" />
       <HeroWeather />
       <HeroWeather front />
+      <HeroOccasion />
+      <HeroOccasion front />
 
       <div className="container hero__inner">
         <span className="pill">

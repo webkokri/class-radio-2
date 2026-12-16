@@ -1,7 +1,8 @@
 /* News and blog articles written in Studio (by staff or the AI blog). */
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SectionHead } from '../components/ui.jsx';
+import { AdSlot } from '../components/Widgets.jsx';
 
 const BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 const E = ({ k, children, as: Tag = 'span', ...p }) => <Tag data-pb-edit={k} {...p}>{children}</Tag>;
@@ -49,7 +50,15 @@ export function NewsList({ eyebrow = 'NEWS & STORIES', title = 'From the Classic
           </div>
         )}
         {list?.length === 0 && <p className="muted">No stories yet — check back soon.</p>}
-        <div className="grid grid--auto">{shown.map((a) => <ArticleCard key={a.id} a={a} />)}</div>
+        <div className="grid grid--auto">
+          {shown.map((a, i) => (
+            <Fragment key={a.id}>
+              <ArticleCard a={a} />
+              {/* a banner across the grid after every sixth story (and after the third on a short list) */}
+              {(i + 1) % 6 === 0 || (shown.length < 6 && i === 2) ? <div className="newsgrid__ad"><AdSlot size="leaderboard" /></div> : null}
+            </Fragment>
+          ))}
+        </div>
       </div>
     </section>
   );
