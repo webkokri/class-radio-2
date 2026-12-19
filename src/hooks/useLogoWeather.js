@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import { WEATHER_CITIES, fetchWeather } from '../data/live.js';
+import { previewParam } from '../lib/preview.js';
 import { useOccasion } from './useOccasion.js';
 
 /* The live weather in St. Catharines (Niagara, Ontario), shared by the logo and the hero background.
    `mood` is what the logo does; `falling` is what is actually coming down ('rain', 'snow' or '').
-   Preview any look by adding ?weather=NAME to the address, e.g. ?weather=fog */
+   While developing (never on the live site) a look can be previewed with ?weather=NAME, e.g. ?weather=fog. */
 export const MOODS = ['sunny', 'night', 'partly', 'cloudy', 'fog', 'windy', 'rain', 'storm', 'snow', 'hot'];
 export const HOT_C = 27; // "feels like" at or above this: sunglasses and an iced drink
 export const COLD_C = 0; // temperature at or below this: snow on the logo
@@ -24,8 +25,8 @@ export function moodFor({ sky, tempC, feelsC, windKmh, isDay = true }) {
   return 'cloudy';
 }
 
-const preview = () => {
-  const v = new URLSearchParams(window.location.search).get('weather');
+export const previewMood = () => {
+  const v = previewParam('weather'); // null on the live site, which always follows the real weather
   return MOODS.includes(v) ? v : null;
 };
 
@@ -42,7 +43,7 @@ const publish = (next) => {
 };
 
 function start() {
-  const forced = preview();
+  const forced = previewMood();
   if (forced) {
     publish({ mood: forced, falling: forced === 'rain' || forced === 'storm' ? 'rain' : forced === 'snow' ? 'snow' : '', text: '' });
     return () => {};

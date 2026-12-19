@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { previewParam } from '../lib/preview.js';
 
 /* The logo is plain most of the time. After a random wait of one to two minutes it acts out the current weather or
    occasion: it fades in, stays fully visible for ten to twenty seconds (chosen at random each time), then fades out. The next time is remembered, so reloading the
@@ -27,9 +28,8 @@ export function useLogoShow(currentMood) {
 
   useEffect(() => {
     if (!ready) return undefined;
-    // ?weather=… and ?occasion=… are the preview links: show it now and keep it on screen
-    const query = new URLSearchParams(window.location.search);
-    if (query.has('weather') || query.has('occasion')) {
+    // development only: a ?weather=… or ?occasion=… preview shows the look now and keeps it on screen
+    if (previewParam('weather') || previewParam('occasion')) {
       setShow({ mounted: true, visible: false, mood: moodRef.current });
       const t = setTimeout(() => setShow({ mounted: true, visible: true, mood: moodRef.current }), 60);
       return () => clearTimeout(t);

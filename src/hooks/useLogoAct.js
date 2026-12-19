@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { previewParam } from '../lib/preview.js';
 
 /* The logo's own moves follow the same rhythm as its weather and occasion effects: it is still for a random one to
    two minutes, then dances for a random ten to twenty seconds (one random move after another), then rests again.
    The weather and occasion effects are extra: they run on their own schedule and ride along on the logo while it
-   dances (a Santa hat jumps with it). ?logo=ACT plays one move on repeat to preview it. */
+   dances (a Santa hat jumps with it). While developing, ?logo=ACT plays one move on repeat to preview it. */
 export const ACTS = ['tada', 'spin', 'jelly', 'jump', 'notes', 'shine', 'swing'];
 const LENGTH_MS = { tada: 1400, spin: 1400, jelly: 1300, jump: 1500, notes: 2600, shine: 1600, swing: 2000 };
 
@@ -16,7 +17,7 @@ export function useLogoAct() {
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const forced = new URLSearchParams(window.location.search).get('logo');
+    const forced = previewParam('logo');
     const timers = new Set();
     const later = (fn, ms) => {
       const t = setTimeout(() => { timers.delete(t); fn(); }, ms);

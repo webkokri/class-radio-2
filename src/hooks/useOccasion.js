@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { occasionById, occasionOn, onDisabledChange } from '../data/occasions.js';
+import { previewParam } from '../lib/preview.js';
 
-/* The Canadian occasion happening today, or null. ?occasion=ID previews one at any time; a ?weather=… preview
-   shows the weather alone. */
-const params = () => new URLSearchParams(window.location.search);
+/* The Canadian occasion happening today, or null. While developing, ?occasion=ID previews one at any time and a
+   ?weather=… preview shows the weather alone. */
 
 function current() {
   if (typeof window === 'undefined') return null;
-  const forced = params().get('occasion');
+  const forced = previewParam('occasion');
   if (forced) return occasionById(forced);
-  if (params().has('weather')) return null;
+  if (previewParam('weather')) return null;
   return occasionOn();
 }
 
