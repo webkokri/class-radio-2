@@ -1325,3 +1325,10 @@ body:has(.playerbar) .c1220-editbtn { bottom: 84px; }
 /* ---------- Display ads inside news ---------- */
 .article__ad { display: flex; justify-content: center; margin: 32px 0; padding: 18px 0; border-block: 1px solid var(--border, rgba(127, 127, 160, 0.25)); }
 .newsgrid__ad { grid-column: 1 / -1; display: flex; justify-content: center; }
+
+/* cover art of the song on air */
+.player__inner { background-size: cover; background-position: center; }
+.player__recent { display: flex; align-items: center; gap: 10px; }
+.player__art { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; box-shadow: 0 4px 12px -4px rgba(0,0,0,.5); }
+.playerbar__art { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; flex: none; }
+.player__inner[style] .player__btn { background: rgba(20,10,40,.55); backdrop-filter: blur(3px); box-shadow: 0 0 0 2px rgba(255,255,255,.7); }

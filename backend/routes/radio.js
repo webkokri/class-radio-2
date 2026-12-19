@@ -43,7 +43,8 @@ export function radioRoutes(r) {
     const { current, next } = radio.onAir(await radio.slots(), clock);
     const slim = (s) => s && { show: s.show_name, host: s.host, slug: s.show_slug, start: s.start_time, end: s.end_time, day: s.nextDay };
     const recent = await all('SELECT title, artist, created_at FROM c1220_tracks ORDER BY created_at DESC LIMIT 10');
-    const fresh = recent[0] && Date.now() - new Date(recent[0].created_at) < 20 * 60e3 ? recent[0] : null;
+    let fresh = recent[0] && Date.now() - new Date(recent[0].created_at) < 20 * 60e3 ? recent[0] : null;
+    if (fresh) fresh = { ...fresh, art: await radio.findArt(fresh.title, fresh.artist) };
     const ads = {};
     for (const a of await all('SELECT * FROM c1220_campaigns')) if (running(a, clock.date)) (ads[a.placement] ||= []).push({ id: a.id, src: a.image, href: a.link, alt: a.alt || a.advertiser });
     send(c.res, 200, {

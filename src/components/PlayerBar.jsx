@@ -13,6 +13,7 @@ export default function PlayerBar() {
   const live = current.kind === 'live';
   const busy = status === 'playing' || status === 'loading';
   const track = radio?.track;
+  const art = live ? track?.art : current.image;
   const title = live ? (track ? track.title : radio?.onAir?.show || STATION.name) : current.title;
   const sub = live ? (track?.artist ? `${track.artist} · ` : '') + (radio?.onAir ? `${radio.onAir.show} with ${radio.onAir.host}` : `${STATION.name} ${STATION.callSign}`) : current.show_name || STATION.name;
 
@@ -21,6 +22,7 @@ export default function PlayerBar() {
       <button type="button" className="playerbar__btn" onClick={() => (live ? toggle() : playEpisode(current))} aria-label={busy ? 'Pause' : 'Play'}>
         {busy ? <PauseIcon size={20} /> : <PlayIcon size={22} />}
       </button>
+      {art && <img className="playerbar__art" src={art} alt="" width="46" height="46" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
       <div className="playerbar__meta">
         <span className="playerbar__title">
           {live && <em className={`playerbar__live ${status === 'playing' ? 'is-on' : ''}`}>{status === 'loading' ? 'CONNECTING' : 'LIVE'}</em>}

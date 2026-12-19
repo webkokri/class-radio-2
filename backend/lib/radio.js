@@ -142,6 +142,30 @@ export const pollMetadata = (settings) => {
   });
 };
 
+/** Album cover for a song, from the public iTunes Search API (no key). Cached; '' when nothing matches. */
+export async function findArt(title, artist) {
+  const term = `${artist || ''} ${title || ''}`.replace(/\s+/g, ' ').trim();
+  if (!term) return '';
+  const key = `art:${term.toLowerCase()}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.t < (hit.v ? 6 * 3600e3 : 10 * 60e3)) return hit.v;
+  let art = '';
+  try {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 4000);
+    const r = await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=5&term=${encodeURIComponent(term)}`, { signal: ctrl.signal, headers: { 'User-Agent': 'Classic1220-Studio' } });
+    clearTimeout(t);
+    if (r.ok) {
+      const list = (await r.json()).results || [];
+      const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const best = list.find((x) => norm(x.trackName) === norm(title) && (!artist || norm(x.artistName).includes(norm(artist).split(' ')[0]))) || list.find((x) => norm(x.trackName) === norm(title));
+      if (best?.artworkUrl100) art = best.artworkUrl100.replace(/\/\d+x\d+bb\./, '/400x400bb.');
+    }
+  } catch { /* no cover this time */ }
+  cache.set(key, { t: Date.now(), v: art });
+  if (cache.size > 100) cache.delete(cache.keys().next().value);
+  return art;
+}
+
 /* ---------- schedule ---------- */
 const DAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 export function localClock(timezone, date = new Date()) {

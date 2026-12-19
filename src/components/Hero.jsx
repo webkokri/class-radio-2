@@ -81,6 +81,7 @@ export default function Hero({
   const np = radio
     ? { show: on?.show || 'Classic Hits', host: on?.host, time: on ? `${clock12(on.start)} – ${clock12(on.end)}` : 'The best of the 60’s, 70’s and 80’s' }
     : STATION.nowPlaying;
+  const art = radio?.track?.art || '';
   const song = radio ? (radio.track ? [radio.track.title, radio.track.artist].filter(Boolean).join(' — ') : '') : '';
 
   return (
@@ -103,7 +104,7 @@ export default function Hero({
         <div className="player card">
           <div className="player__dial">
             <div className={`player__ring ${playing ? '' : 'is-paused'}`} aria-hidden="true" />
-            <div className="player__inner">
+            <div className="player__inner" style={art ? { backgroundImage: `url("${art}")` } : undefined}>
               <button
                 type="button"
                 className="player__btn"
@@ -121,6 +122,7 @@ export default function Hero({
             <span className="muted">{np.host ? `with ${np.host} · ${np.time}` : np.time}</span>
             {song && (
               <span className="player__recent muted">
+                {art && <img className="player__art" src={art} alt="" width="40" height="40" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                 Now playing: <strong>{song}</strong>
               </span>
             )}
