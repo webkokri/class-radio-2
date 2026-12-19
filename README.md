@@ -6,6 +6,14 @@ The Classic 1220 gradient design as a React project. It has a light/dark theme s
 
 The radio station (streams, schedule, now playing, requests, podcasts, announcements, ads), pages (visual editor), content, media, enquiries and subscribers are managed at `/admin`. Setup: [backend/README.md](backend/README.md).
 
+## Live stream, song and cover art on Vercel
+
+The player streams `https://s19.myradiostream.com:19156/listen.mp3` (set in `src/data/station.js`, and in Studio → Streams
+when the backend is running). On Vercel alone, `api/radio.js` is a small serverless function that reads the stream
+server's "now playing" page and finds the song's cover art, so the hero player and the player bar show them with no
+other hosting. To use another stream, set `STREAM_URL` and `NOWPLAYING_URL` in Vercel → Settings → Environment Variables.
+The stream address must be `https://`, or browsers block it on the live site.
+
 ## Getting started
 
 ```bash

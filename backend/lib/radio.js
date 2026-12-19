@@ -2,6 +2,7 @@
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { all, one, run, uuid, now, getSetting, setSetting } from './db.js';
+import { findArt as findCover, splitSong } from './song.js';
 
 export const DEFAULTS = {
   timezone: 'America/Toronto',
@@ -123,7 +124,6 @@ export async function addTrack(title, artist, source) {
   await run('INSERT INTO c1220_tracks (id, title, artist, source, created_at) VALUES (?, ?, ?, ?, ?)', [uuid(), title, artist, source, now()]);
   return true;
 }
-const splitSong = (s) => { const i = String(s).indexOf(' - '); return i > 0 ? { artist: s.slice(0, i), title: s.slice(i + 3) } : { artist: '', title: String(s) }; };
 export function readStatus(text) {
   const t = String(text || '').trim();
   if (!t || t.startsWith('<')) return null;
@@ -143,28 +143,14 @@ export const pollMetadata = (settings) => {
 };
 
 /** Album cover for a song, from the public iTunes Search API (no key). Cached; '' when nothing matches. */
-export async function findArt(title, artist) {
-  const term = `${artist || ''} ${title || ''}`.replace(/\s+/g, ' ').trim();
-  if (!term) return '';
-  const key = `art:${term.toLowerCase()}`;
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.t < (hit.v ? 6 * 3600e3 : 10 * 60e3)) return hit.v;
-  let art = '';
+export const findArt = (title, artist) => findCover(title, artist, async (url) => {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 4000);
   try {
-    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 4000);
-    const r = await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=5&term=${encodeURIComponent(term)}`, { signal: ctrl.signal, headers: { 'User-Agent': 'Classic1220-Studio' } });
-    clearTimeout(t);
-    if (r.ok) {
-      const list = (await r.json()).results || [];
-      const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-      const best = list.find((x) => norm(x.trackName) === norm(title) && (!artist || norm(x.artistName).includes(norm(artist).split(' ')[0]))) || list.find((x) => norm(x.trackName) === norm(title));
-      if (best?.artworkUrl100) art = best.artworkUrl100.replace(/\/\d+x\d+bb\./, '/400x400bb.');
-    }
-  } catch { /* no cover this time */ }
-  cache.set(key, { t: Date.now(), v: art });
-  if (cache.size > 100) cache.delete(cache.keys().next().value);
-  return art;
-}
+    const r = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'Classic1220-Studio' } });
+    return r.ok ? r.json() : {};
+  } finally { clearTimeout(t); }
+});
 
 /* ---------- schedule ---------- */
 const DAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };

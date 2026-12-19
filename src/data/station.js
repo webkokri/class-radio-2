@@ -18,7 +18,7 @@ export let STATION = {
     ella: 'ella.mack@classic1220.ca',
   },
   // Paste the station's live stream URL here (e.g. the TuneIn / Icecast / Shoutcast stream).
-  streamUrl: '',
+  streamUrl: 'https://s19.myradiostream.com:19156/listen.mp3',
   tuneInUrl: 'https://tunein.com/radio/CLASSIC-1220-s350181/',
   tuneInImage: '/images/tunein.png',
   nowPlaying: {
