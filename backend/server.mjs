@@ -83,6 +83,7 @@ const server = http.createServer(async (req, res) => {
       const m = router.match(req.method, pathname);
       if (!m) return fail(res, 404, 'Not found');
       res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');   // keep the API out of search engines
       return await m.handler({ req, res, params: m.params, query: url.searchParams });
     }
     if (pathname.startsWith('/uploads/')) { if (sendFile(UPLOAD_DIR(), pathname.slice(9), req, res, 86400)) return; return fail(res, 404, 'Not found'); }

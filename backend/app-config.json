@@ -1,0 +1,24 @@
+{
+  "name": "Classic 1220 AM CFAJ",
+  "apiVersion": "v1",
+  "auth": { "header": "Authorization", "scheme": "Bearer", "alternateHeader": "X-App-Key" },
+  "polling": { "nowPlayingSeconds": 20, "configSeconds": 300, "heartbeatSeconds": 30 },
+  "limits": { "requestsPerMinute": 240 },
+  "endpoints": {
+    "config": "GET /api/app/v1/config",
+    "nowPlaying": "GET /api/app/v1/now-playing",
+    "schedule": "GET /api/app/v1/schedule",
+    "articles": "GET /api/app/v1/articles?category=&limit=",
+    "article": "GET /api/app/v1/articles/{slug}",
+    "episodes": "GET /api/app/v1/episodes",
+    "episodePlay": "POST /api/app/v1/episodes/{id}/play",
+    "songRequest": "POST /api/app/v1/requests",
+    "contact": "POST /api/app/v1/contact",
+    "newsletter": "POST /api/app/v1/newsletter",
+    "heartbeat": "POST /api/app/v1/heartbeat",
+    "adEvent": "POST /api/app/v1/ad-event",
+    "registerDevice": "POST /api/app/v1/devices",
+    "unregisterDevice": "DELETE /api/app/v1/devices"
+  },
+  "features": { "songRequests": true, "pushNotifications": false }
+}

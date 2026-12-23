@@ -1,5 +1,6 @@
 // Private JSON API for the Classic 1220 mobile apps:  /api/app/v1/…   (every call needs an app key — see lib/appkeys.js).
 // Key management for staff lives under /api/admin/app-keys (administrators only).
+import fs from 'node:fs';
 import { all, one, run, uuid, now, logActivity } from '../lib/db.js';
 import { ok, fail, send, readJson, str, isEmail } from '../lib/http.js';
 import { adminGuard } from '../lib/guard.js';
@@ -47,6 +48,14 @@ export function appRoutes(r) {
   app.get('/api/app/v1/schedule', async (c) => {
     const { timezone } = await radio.getRadio();
     send(c.res, 200, { timezone, schedule: (await radio.slots()).filter((x) => Number(x.active)).map((x) => ({ ...slim(x), days: x.days.split(',').filter((d) => d !== '').map(Number) })) });
+  });
+
+  // The app's setup file (backend/app-config.json) plus the server's own address. Only reachable with an app key.
+  app.get('/api/app/v1/manifest', async (c) => {
+    const host = c.req.headers['x-forwarded-host'] || c.req.headers.host; const proto = String(c.req.headers['x-forwarded-proto'] || '').includes('https') ? 'https' : 'http';
+    let file = {};
+    try { file = JSON.parse(fs.readFileSync(new URL('../app-config.json', import.meta.url), 'utf8')); } catch { /* use defaults */ }
+    send(c.res, 200, { ...file, baseUrl: `${proto}://${host}/api/app/v1`, assetsUrl: `${proto}://${host}`, serverTime: now() });
   });
 
   /* ---------- news ---------- */

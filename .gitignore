@@ -7,3 +7,4 @@ dist
 backend/data
 backend/uploads
 .vercel
+backend/.app-key
