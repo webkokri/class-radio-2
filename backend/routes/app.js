@@ -132,7 +132,7 @@ export function appRoutes(r) {
   app.del('/api/app/v1/devices', async (c) => { await run('DELETE FROM c1220_devices WHERE token = ?', [str((await readJson(c.req)).token, 500)]); ok(c.res); });
 
   /* ---------- Studio: manage the keys (administrators only) ---------- */
-  admin.get('/api/admin/app-keys', async (c) => ok(c.res, { keys: await listKeys(), devices: Number((await one('SELECT COUNT(*) AS n FROM c1220_devices')).n) }), 'admin');
+  admin.get('/api/admin/app-keys', async (c) => ok(c.res, { apiUrl: (process.env.API_PUBLIC_URL || '').replace(/\/+$/, ''), keys: await listKeys(), devices: Number((await one('SELECT COUNT(*) AS n FROM c1220_devices')).n) }), 'admin');
   admin.post('/api/admin/app-keys', async (c) => {
     const b = await readJson(c.req); const name = str(b.name, 120);
     if (!name) return fail(c.res, 400, 'Give the key a name, e.g. "iPhone app".');
