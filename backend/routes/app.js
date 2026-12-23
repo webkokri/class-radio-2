@@ -1,7 +1,7 @@
 // Private JSON API for the Classic 1220 mobile apps:  /api/app/v1/…   (every call needs an app key — see lib/appkeys.js).
 // Key management for staff lives under /api/admin/app-keys (administrators only).
 import fs from 'node:fs';
-import { all, one, run, uuid, now, logActivity } from '../lib/db.js';
+import { all, one, run, uuid, now, logActivity, getSetting } from '../lib/db.js';
 import { ok, fail, send, readJson, str, isEmail } from '../lib/http.js';
 import { adminGuard } from '../lib/guard.js';
 import { appGuard, createKey, listKeys, setActive, removeKey, PLATFORMS } from '../lib/appkeys.js';
@@ -40,7 +40,7 @@ export function appRoutes(r) {
     const clock = radio.localClock(s.timezone);
     const ads = {};
     for (const a of await all('SELECT * FROM c1220_campaigns')) if (running(a, clock.date)) (ads[a.placement] ||= []).push({ id: a.id, image: a.image, link: a.link, alt: a.alt || a.advertiser });
-    send(c.res, 200, { ...s, ads, schedule: _slots.filter((x) => Number(x.active)).map((x) => ({ ...slim(x), days: x.days.split(',').filter((d) => d !== '').map(Number) })), app: { platform: c.app.platform, name: c.app.name } });
+    send(c.res, 200, { ...s, ads, schedule: _slots.filter((x) => Number(x.active)).map((x) => ({ ...slim(x), days: x.days.split(',').filter((d) => d !== '').map(Number) })), app: { platform: c.app.platform, name: c.app.name }, occasionsOff: await getSetting('occasions_off', []) });
   });
 
   app.get('/api/app/v1/now-playing', async (c) => { const { _slots, ...s } = await snapshot(); send(c.res, 200, { onAir: s.onAir, upNext: s.upNext, track: s.track, recent: s.recent, serverTime: s.serverTime }); });

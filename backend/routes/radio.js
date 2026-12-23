@@ -141,6 +141,14 @@ export function radioRoutes(r) {
   });
   del('/api/admin/radio/tracks/:id', async (c) => { await run('DELETE FROM c1220_tracks WHERE id = ?', [c.params.id]); ok(c.res); });
 
+  // Holiday animations switched off in Studio; the website and the apps both leave these out.
+  get('/api/admin/radio/occasions', async (c) => ok(c.res, { off: await getSetting('occasions_off', []) }));
+  put('/api/admin/radio/occasions', async (c) => {
+    const b = await readJson(c.req);
+    const off = [...new Set(Array.isArray(b.off) ? b.off : [])].filter((id) => typeof id === 'string' && /^[a-z]{2,40}$/.test(id)).slice(0, 60);
+    await setSetting('occasions_off', off); await log(c, 'updated holiday animations', off.join(', ') || 'all on'); ok(c.res, { off });
+  });
+
   get('/api/admin/radio/settings', async (c) => ok(c.res, { settings: await radio.getRadio(), types: radio.STREAM_TYPES, hasKey: !!(await getSetting('radio_key')) }));
   put('/api/admin/radio/settings', async (c) => {
     const settings = radio.cleanRadio(await readJson(c.req));

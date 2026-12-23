@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigat
 import { adminApi } from './adminApi.js';
 import { ToastProvider, useLoad } from './ui.jsx';
 import { Account, Activity, ContentEdit, ContentList, Dashboard, Leads, MediaPage, Subscribers, Users, AppKeys } from './pages.jsx';
-import { Announcements, Campaigns, OnAirDesk, Podcasts, Requests, Schedule, Streams } from './Radio.jsx';
+import { Announcements, Campaigns, Occasions, OnAirDesk, Podcasts, Requests, Schedule, Streams } from './Radio.jsx';
 import { ShowsManager, TeamManager } from './Team.jsx';
 import { ArticleEdit, Articles } from './Articles.jsx';
 import { AdOrders, AdPricing } from './Ads.jsx';
@@ -28,6 +28,7 @@ const NAV = [
   ['/admin/ad-orders', 'Ad orders', 'M3 6h18v12H3zM3 10h18M7 15h4', false, 'orders'],
   ['/admin/ad-pricing', 'Ad pricing', 'M12 2v20M17 6.5C16 5 14.3 4.5 12 4.5c-2.8 0-5 1.4-5 3.6 0 5 10 2.6 10 7.6 0 2.3-2.2 3.8-5 3.8-2.4 0-4.300-.8-5.3-2.3'],
   ['/admin/announcements', 'Announcements', 'M3 10v4h3l9 5V5l-9 5zM18 8a5 5 0 0 1 0 8'],
+  ['/admin/occasions', 'Holiday animations', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.500l-5.4 3 1.2-6-4.500-4.200 6.100-.7z'],
   ['/admin/campaigns', 'Ad campaigns', 'M3 5h18v14H3zM7 15l3-6 3 6M8 13h4M16 9v6'],
   ['/admin/pages', 'Page editor', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
   ['/admin/content', 'Site content', 'M3 5h18v6H3zM3 15h8v4H3zM15 15h6v4h-6z'],
@@ -124,6 +125,7 @@ function Shell() {
           <Route path="requests" element={<Requests />} />
           <Route path="podcasts" element={<Podcasts />} />
           <Route path="announcements" element={<Announcements />} />
+          <Route path="occasions" element={<Occasions />} />
           <Route path="campaigns" element={<Campaigns />} />
           <Route path="articles" element={<Articles />} />
           <Route path="articles/:id" element={<ArticleEdit />} />

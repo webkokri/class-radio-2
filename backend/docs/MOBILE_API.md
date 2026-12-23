@@ -22,7 +22,7 @@ A key inside an app can be extracted by someone determined — that is why each 
 
 | Method & path | Purpose |
 |---|---|
-| `GET /config` | Home-screen bundle: `streams`, `onAir`, `upNext`, `track` (with `art` cover URL), `recent`, `announcements`, `ads`, `schedule`, `requestsOpen`, `timezone`, `serverTime` |
+| `GET /config` | Home-screen bundle: `streams`, `onAir`, `upNext`, `track` (with `art` cover URL), `recent`, `announcements`, `ads`, `schedule`, `requestsOpen`, `timezone`, `serverTime`, `occasionsOff` (holiday animations switched off in Studio) |
 | `GET /now-playing` | Light poll (every 15–30 s): `onAir`, `upNext`, `track`, `recent` |
 | `GET /schedule` | Weekly slots (`days` 0=Sun…6=Sat, `start`/`end` `HH:MM` in `timezone`) |
 | `GET /articles?category=&limit=` | Published news (no body) |

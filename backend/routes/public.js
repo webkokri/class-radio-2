@@ -1,4 +1,4 @@
-import { all, one, run, uuid, now, getContent } from '../lib/db.js';
+import { all, one, run, uuid, now, getContent, getSetting } from '../lib/db.js';
 import { ok, fail, send, readJson, str, isEmail, clientIp } from '../lib/http.js';
 
 export function publicRoutes(r) {
@@ -21,7 +21,7 @@ export function publicRoutes(r) {
     const content = {};
     for (const row of await getContent()) { const v = JSON.parse(row.content_value); if (v !== null) content[row.content_key] = v; }
     const pages = (await all("SELECT slug FROM c1220_pages WHERE status = 'published'")).map((x) => x.slug);
-    send(c.res, 200, { content, pages }, { 'Cache-Control': 'no-cache' });
+    send(c.res, 200, { content, pages, occasionsOff: await getSetting('occasions_off', []) }, { 'Cache-Control': 'no-cache' });
   });
 
   // A published page from the page builder (drafts never leave the admin).

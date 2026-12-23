@@ -6,6 +6,7 @@ import MediaPicker from './MediaPicker.jsx';
 import { expandPlaylist } from '../lib/streams.js';
 import { clock12 } from '../lib/radio.js';
 import { DAYS } from './Team.jsx';
+import { OCCASIONS } from '../data/occasions.js';
 
 const Field = ({ label, hint, children }) => (
   <div className="rd-field"><label className="ad-label">{label}</label>{children}{hint && <small className="ad-muted">{hint}</small>}</div>
@@ -341,3 +342,29 @@ export const Campaigns = () => <Table kind="campaigns" title="Ad campaigns" noun
   blank={{ advertiser: '', placement: 'leaderboard', image: '', link: '', alt: '', starts_on: '', ends_on: '', active: 1 }}
   fields={[{ key: 'advertiser', label: 'Advertiser', required: true }, { key: 'placement', label: 'Slot', type: 'select', options: [['leaderboard', 'Leaderboard 728×90 (top of every page)'], ['rectangle', 'Rectangle 300×250 (Niagara Today)'], ['footer', 'Footer 1000×200 (bottom of every page)']] }, { key: 'image', label: 'Banner image', type: 'image' }, { key: 'link', label: 'Click-through link' }, { key: 'alt', label: 'Image description' }, ...DATE_FIELDS, { key: 'active', label: 'Status', type: 'bool', text: 'Running' }]}
   line={(x) => ({ title: x.advertiser, sub: `${x.placement} · ${dates(x)} · ${x.impressions} views · ${x.clicks} clicks${x.impressions ? ` (${((x.clicks / x.impressions) * 100).toFixed(1)}%)` : ''}` })} />;
+
+/* ============================== Holiday animations ============================== */
+export function Occasions() {
+  const s = useLoad(() => adminApi.get('/radio/occasions'));
+  const toast = useToast();
+  const off = s.data?.off || [];
+  const toggle = async (id, on) => {
+    const next = on ? off.filter((x) => x !== id) : [...off, id];
+    if (await attempt(toast, () => adminApi.put('/radio/occasions', { off: next }), on ? 'Switched on' : 'Switched off')) s.reload();
+  };
+  return (
+    <Page title="Holiday animations" sub="Untick an occasion to stop its decorations on the website and in the mobile apps. Apps update within about five minutes; website visitors see it when the page next loads.">
+      <Status state={s} />
+      {s.data && (
+        <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+          {OCCASIONS.map((o) => (
+            <label key={o.id} style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <input type="checkbox" checked={!off.includes(o.id)} onChange={(e) => toggle(o.id, e.target.checked)} />
+              <span>{o.icon} {o.name}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </Page>
+  );
+}

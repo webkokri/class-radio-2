@@ -6,6 +6,7 @@ import { applyStation } from './data/station.js';
 import { applyAdvertise } from './data/advertise.js';
 import { applyLive } from './data/live.js';
 import { setPublishedPages } from './builder/registry.js';
+import { setDisabledOccasions } from './data/occasions.js';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 const mount = (App) =>
@@ -30,6 +31,7 @@ async function start() {
     applyAdvertise(data.content);
     applyLive(data.content);
     setPublishedPages(data.pages);
+    setDisabledOccasions(data.occasionsOff || []);
   }
   await import('./styles/global.css');
   mount((await import('./App.jsx')).default);
