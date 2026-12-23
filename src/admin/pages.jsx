@@ -235,6 +235,13 @@ export function AppKeys() {
           <button className="ad-btn" onClick={() => { navigator.clipboard?.writeText(fresh.key); toast('Copied'); }}>Copy</button> <button className="ad-btn ghost" onClick={() => setFresh(null)}>I have saved it</button>
         </section>
       )}
+      <section className="ad-panel">
+        <h2>Private app link</h2>
+        <p className="ad-muted">The apps load their setup from this address. It only answers when a valid app key is sent, and it is not linked anywhere on the public site.</p>
+        <input className="ad-input" readOnly value={`${window.location.origin}/api/app/v1/manifest`} onFocus={(e) => e.target.select()} />
+        <p className="ad-muted">Header: <code>Authorization: Bearer &lt;app key&gt;</code>. Setup file on the server: <code>backend/app-config.json</code>.</p>
+        <button className="ad-btn" onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/api/app/v1/manifest`); toast('Link copied'); }}>Copy link</button>
+      </section>
       <section className="ad-panel nopad">
         <table className="ad-tbl"><thead><tr><th>Name</th><th>Platform</th><th>Key starts with</th><th>Last used</th><th>Requests</th><th /></tr></thead>
           <tbody>{(s.data?.keys || []).map((k) => (
