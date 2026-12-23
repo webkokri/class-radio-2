@@ -17,12 +17,12 @@ export const listKeys = () => all('SELECT id, name, platform, prefix, active, cr
 export const setActive = (id, active) => run('UPDATE c1220_app_keys SET active = ? WHERE id = ?', [active ? 1 : 0, id]);
 export const removeKey = (id) => run('DELETE FROM c1220_app_keys WHERE id = ?', [id]);
 
-// per-key request limit (per minute, in memory)
+// request limit per key AND caller address (per minute, in memory): every install of an app shares one key
 const windows = new Map();
 function overLimit(id, max) {
   const t = Date.now(); const w = windows.get(id);
   const next = w && t - w.t < 60e3 ? { n: w.n + 1, t: w.t } : { n: 1, t };
-  if (windows.size > 2000) windows.clear();
+  if (windows.size > 20000) windows.clear();
   windows.set(id, next);
   return next.n > max;
 }
@@ -40,7 +40,9 @@ export function appGuard(r, { perMinute = 240 } = {}) {
       const b = bad.get(ip); bad.set(ip, b && Date.now() - b.t < 10 * 60e3 ? { n: b.n + 1, t: b.t } : { n: 1, t: Date.now() });
       return fail(c.res, 401, 'Missing, wrong or disabled app key.');
     }
-    if (overLimit(row.id, perMinute)) return fail(c.res, 429, 'Too many requests. Slow down.');
+    // nginx appends the real address to X-Forwarded-For, so take the last entry (earlier ones can be faked)
+    const caller = String(c.req.headers['x-forwarded-for'] || c.req.socket.remoteAddress || '').split(',').pop().trim();
+    if (overLimit(`${row.id}|${caller}`, perMinute)) return fail(c.res, 429, 'Too many requests. Slow down.');
     run('UPDATE c1220_app_keys SET last_used = ?, requests = requests + 1 WHERE id = ?', [now(), row.id]).catch(() => {});
     c.app = row;
     return h(c);

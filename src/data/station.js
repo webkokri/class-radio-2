@@ -238,6 +238,13 @@ export const AD_EXTRA = {
   },
 };
 
+// Always part of the policy, even when the Studio's own text replaces the rest (the mobile app links to it).
+const APP_PRIVACY = [
+  'Mobile app',
+  'When you send a song request or message from our app, we receive what you type, including your name and, for messages, your email address. While audio plays, the app sends a random number created on your phone so we can count listeners and listening time; it is not tied to your name. We count views and taps on banner ads. To show weather, album covers and the stream, the app contacts open-meteo.com, Apple’s iTunes Search service and our stream provider, which receive your IP address as any website does. We do not track you across other apps or sell your data. To ask for your data to be deleted, email info@classic1220.ca.',
+];
+const withAppPrivacy = (items) => (items.some(([h]) => h === APP_PRIVACY[0]) ? items : [...items, APP_PRIVACY]);
+
 export let PRIVACY = [
   ['Information we collect', 'We collect information you give us when you subscribe, send an enquiry or apply for a position, along with general website usage data such as pages visited.'],
   ['Cookies and analytics', 'This website may use cookies and analytics tools, such as Google Analytics, to understand how the site is used. You can disable cookies in your browser settings.'],
@@ -247,6 +254,7 @@ export let PRIVACY = [
   ['Your rights', 'You may ask to access, correct or delete your personal information, or unsubscribe at any time, by contacting info@classic1220.ca.'],
   ['Changes to this policy', 'We may update this policy from time to time. The latest version is always on this page.'],
 ];
+PRIVACY = withAppPrivacy(PRIVACY);
 
 // Rotating headline slides for the home-page hero.
 export let HERO_SLIDES = [
@@ -284,7 +292,7 @@ export function applyStation(c) {
   SPONSORS = rows(c.SPONSORS, SPONSORS);
   BUMPERS = list(c.BUMPERS, BUMPERS);
   ABOUT_HISTORY = list(c.ABOUT_HISTORY, ABOUT_HISTORY);
-  PRIVACY = list(c.PRIVACY, PRIVACY).filter(Array.isArray);
+  PRIVACY = withAppPrivacy(list(c.PRIVACY, PRIVACY).filter(Array.isArray));
   const slides = rows(c.HERO_SLIDES, HERO_SLIDES);
   if (slides.length) HERO_SLIDES = slides;
 }

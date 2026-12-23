@@ -15,7 +15,7 @@ either can be switched off on its own: `PUT /api/admin/app-keys/:id` `{ "active"
 ## Sending the key
 
 `Authorization: Bearer c1220_app_…` (or header `X-App-Key`). Never put it in the URL. Always use https.
-Limits: 240 requests/minute per key; 20 wrong keys from one IP block it for 10 minutes.
+Limits: 240 requests/minute per key and caller address; 20 wrong keys from one IP block it for 10 minutes.
 A key inside an app can be extracted by someone determined — that is why each app has its own key you can revoke.
 
 ## Endpoints
