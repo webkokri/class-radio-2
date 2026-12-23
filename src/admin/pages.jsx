@@ -217,6 +217,46 @@ export function Users({ admin }) {
   );
 }
 
+export function AppKeys() {
+  const s = useLoad(() => adminApi.get('/app-keys'));
+  const toast = useToast();
+  const [f, setF] = useState({ name: '', platform: 'ios' });
+  const [fresh, setFresh] = useState(null);
+  const act = async (fn, msg) => { try { await fn(); toast(msg); s.reload(); } catch (err) { toast(err.message, 'error'); } };
+  const add = async (e) => { e.preventDefault(); try { const r = await adminApi.post('/app-keys', f); setFresh(r); setF({ ...f, name: '' }); s.reload(); } catch (err) { toast(err.message, 'error'); } };
+  return (
+    <Page title="Mobile app keys" sub="Private keys that let the Classic 1220 phone apps use the API (/api/app/v1). Make one per app so you can switch each off on its own.">
+      <Status state={s} />
+      {fresh && (
+        <section className="ad-panel">
+          <h2>Copy this key now — it cannot be shown again</h2>
+          <input className="ad-input" readOnly value={fresh.key} onFocus={(e) => e.target.select()} />
+          <p className="ad-muted">Send it as <code>Authorization: Bearer …</code>. Keep it out of public code repositories and web pages.</p>
+          <button className="ad-btn" onClick={() => { navigator.clipboard?.writeText(fresh.key); toast('Copied'); }}>Copy</button> <button className="ad-btn ghost" onClick={() => setFresh(null)}>I have saved it</button>
+        </section>
+      )}
+      <section className="ad-panel nopad">
+        <table className="ad-tbl"><thead><tr><th>Name</th><th>Platform</th><th>Key starts with</th><th>Last used</th><th>Requests</th><th /></tr></thead>
+          <tbody>{(s.data?.keys || []).map((k) => (
+            <tr key={k.id}><td><strong>{k.name}</strong>{!Number(k.active) && <> <span className="ad-muted">(off)</span></>}</td><td>{k.platform}</td><td><code>{k.prefix}…</code></td>
+              <td>{k.last_used ? ago(k.last_used) : 'never'}</td><td>{k.requests}</td>
+              <td className="ad-right"><button className="ad-btn sm" onClick={() => act(() => adminApi.put(`/app-keys/${k.id}`, { active: !Number(k.active) }), Number(k.active) ? 'Key switched off' : 'Key switched on')}>{Number(k.active) ? 'Switch off' : 'Switch on'}</button> <button className="ad-btn sm ghost danger" onClick={() => confirmAction(`Delete the key “${k.name}”? That app will stop working.`) && act(() => adminApi.del(`/app-keys/${k.id}`), 'Key deleted')}>Delete</button></td></tr>
+          ))}</tbody></table>
+        {s.data && !s.data.keys.length && <Empty>No keys yet. Add one below.</Empty>}
+      </section>
+      <form className="ad-panel ad-form" onSubmit={add}>
+        <h2>Add a key</h2>
+        <div className="ad-grid4">
+          <input className="ad-input" placeholder="Name, e.g. iPhone app" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+          <select className="ad-input" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}><option value="ios">iOS</option><option value="android">Android</option><option value="any">Any</option></select>
+        </div>
+        <button className="ad-btn ad-primary" type="submit">Create key</button>
+        <p className="ad-muted">{s.data ? `${s.data.devices} phone(s) registered for notifications. ` : ''}Endpoints are listed in backend/docs/MOBILE_API.md.</p>
+      </form>
+    </Page>
+  );
+}
+
 export function Account({ admin }) {
   const toast = useToast();
   const [f, setF] = useState({ current: '', next: '', again: '' });

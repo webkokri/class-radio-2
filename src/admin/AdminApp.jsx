@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { adminApi } from './adminApi.js';
 import { ToastProvider, useLoad } from './ui.jsx';
-import { Account, Activity, ContentEdit, ContentList, Dashboard, Leads, MediaPage, Subscribers, Users } from './pages.jsx';
+import { Account, Activity, ContentEdit, ContentList, Dashboard, Leads, MediaPage, Subscribers, Users, AppKeys } from './pages.jsx';
 import { Announcements, Campaigns, OnAirDesk, Podcasts, Requests, Schedule, Streams } from './Radio.jsx';
 import { ShowsManager, TeamManager } from './Team.jsx';
 import { ArticleEdit, Articles } from './Articles.jsx';
@@ -35,6 +35,7 @@ const NAV = [
   ['/admin/leads', 'Enquiries', 'M3 6h18v12H3zM3 7l9 7 9-7', false, 'unread'],
   ['/admin/subscribers', 'Subscribers', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6'],
   ['/admin/activity', 'Activity', 'M3 12h4l3-8 4 16 3-8h4'],
+  ['/admin/app-keys', 'App keys', 'M4 4h16v16H4zM9 9h6v6H9z', false, null, 'admin'],
   ['/admin/users', 'Users', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', false, null, 'admin'],
 ];
 
@@ -132,6 +133,7 @@ function Shell() {
           <Route path="leads" element={<Leads />} />
           <Route path="subscribers" element={<Subscribers />} />
           <Route path="activity" element={<Activity />} />
+          <Route path="app-keys" element={admin.role === 'admin' ? <AppKeys /> : <Navigate to="/admin" replace />} />
           <Route path="users" element={admin.role === 'admin' ? <Users admin={admin} /> : <Navigate to="/admin" replace />} />
           <Route path="account" element={<Account admin={admin} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
