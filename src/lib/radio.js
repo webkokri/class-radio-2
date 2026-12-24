@@ -28,14 +28,34 @@ const tick = async () => {
   else timer = null;
 };
 
+/* Song changes arrive the moment they happen over one open connection (Server-Sent Events); the 20-second refresh above
+   stays as a safety net. When the tab comes back into view everything is refreshed at once. */
+let live = null;
+const openLive = () => {
+  if (live || typeof EventSource === 'undefined') return;
+  live = new EventSource(`${BASE}/radio/live`);
+  live.addEventListener('track', (e) => {
+    try {
+      const { track, recent } = JSON.parse(e.data);
+      data = { ...(data || {}), track, recent };
+      subs.forEach((f) => f());
+    } catch { /* ignore a bad message */ }
+  });
+};
+const closeLive = () => { live?.close(); live = null; };
+const onVisible = () => { if (document.hidden) { closeLive(); return; } refreshRadio(); if (subs.size) openLive(); };
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
+
 const subscribe = (f) => {
   subs.add(f);
   if (!timer) timer = setTimeout(tick, 0);
+  openLive();
   return () => {
     subs.delete(f);
     if (!subs.size) {
       clearTimeout(timer);
       timer = null;
+      closeLive();
     }
   };
 };

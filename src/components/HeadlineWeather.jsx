@@ -1,3 +1,4 @@
+import { createGate } from '../lib/perf.js';
 import { useEffect, useRef } from 'react';
 
 /* Weather that lands on the tops of the headline letters. Each new slide starts bare: snowflakes fall and pile up
@@ -254,6 +255,7 @@ export default function HeadlineWeather({ falling, boxRef }) {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0;
     let cancelled = false;
+    let watchView = null;
 
     const run = () => {
       cancelAnimationFrame(frame);
@@ -278,13 +280,25 @@ export default function HeadlineWeather({ falling, boxRef }) {
         return;
       }
       let last = performance.now();
+      let visible = true;
+      const gate = createGate();
       const paint = (now) => {
+        if (!visible) return;                                   // scrolled out of view: nothing runs
+        if (gate(now)) { frame = requestAnimationFrame(paint); return; }
         const dt = Math.min(0.05, (now - last) / 1000); // a hidden tab does not dump a backlog on return
         last = now;
         ctx.clearRect(0, 0, W, H);
         scene.draw(ctx, dt);
         frame = requestAnimationFrame(paint);
       };
+      watchView?.disconnect();
+      watchView = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        cancelAnimationFrame(frame);
+        last = performance.now();
+        if (visible) frame = requestAnimationFrame(paint);
+      });
+      watchView.observe(box);
       frame = requestAnimationFrame(paint);
     };
 
@@ -301,6 +315,7 @@ export default function HeadlineWeather({ falling, boxRef }) {
       clearTimeout(timer);
       clearTimeout(resizing);
       cancelAnimationFrame(frame);
+      watchView?.disconnect();
       window.removeEventListener('resize', onResize);
     };
   }, [falling, boxRef]);

@@ -19,7 +19,7 @@ export function cleanRadio(b) {
   const streams = (Array.isArray(b.streams) ? b.streams : []).slice(0, 8)
     .map((s) => ({ label: String(s.label || 'Stream').slice(0, 80), url: webUrl(s.url), type: STREAM_TYPES.includes(s.type) ? s.type : 'auto', enabled: s.enabled !== false }))
     .filter((s) => s.url);
-  const source = ['manual', 'server', 'push'].includes(b.metadata?.source) ? b.metadata.source : 'manual';
+  const source = ['manual', 'server', 'push', 'stream'].includes(b.metadata?.source) ? b.metadata.source : 'manual';
   let timezone = String(b.timezone || DEFAULTS.timezone);
   try { new Intl.DateTimeFormat('en-CA', { timeZone: timezone }); } catch { timezone = DEFAULTS.timezone; }
   return { timezone, streams, metadata: { source, statusUrl: webUrl(b.metadata?.statusUrl) }, requestsOpen: b.requestsOpen !== false };
@@ -135,10 +135,43 @@ export function readStatus(text) {
     return j.title ? { title: j.title, artist: j.artist || '' } : null;
   } catch { return t.length < 300 && !t.includes('\n') ? splitSong(t) : null; }                                   // Shoutcast /currentsong
 }
-export const pollMetadata = (settings) => {
-  if (settings.metadata.source !== 'server' || !settings.metadata.statusUrl) return Promise.resolve();
-  return cached(`meta:${settings.metadata.statusUrl}`, 15e3, async () => {
-    try { const song = readStatus((await fetchSmall(settings.metadata.statusUrl, { timeout: 4000 })).text); if (song) await addTrack(song.title, song.artist, 'server'); } catch { /* try again later */ }
+// Stations often append their own name to the title ("Artist - Song - On Classic 1220"); drop it so covers can be found.
+const tidySong = (song) => song && { artist: song.artist, title: String(song.title).replace(/\s+[-–]\s+On\s+Classic\s*1220.*$/i, '').trim() };
+
+/** Reads the song title the live stream itself broadcasts (ICY metadata, used by Shoutcast and Icecast). */
+export async function readStreamTitle(url, timeout = 8000) {
+  await assertPublic(url);
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, headers: { 'Icy-MetaData': '1', 'User-Agent': 'Classic1220-Studio' } });
+    const every = Number(r.headers.get('icy-metaint'));
+    if (!r.ok || !every || !r.body) return null;
+    let buf = Buffer.alloc(0);
+    for await (const chunk of r.body) {
+      buf = Buffer.concat([buf, chunk]);
+      if (buf.length > every) {
+        const len = buf[every] * 16;
+        if (buf.length >= every + 1 + len) {
+          const m = /StreamTitle='((?:[^']|'(?!;))*)'/.exec(buf.toString('utf8', every + 1, every + 1 + len));
+          return m?.[1]?.trim() ? tidySong(splitSong(m[1].trim())) : null;
+        }
+      }
+      if (buf.length > every + 5000) return null;
+    }
+    return null;
+  } catch { return null; } finally { clearTimeout(t); ctrl.abort(); }
+}
+
+export const pollMetadata = (settings, ttl = 15e3) => {
+  const { source, statusUrl } = settings.metadata;
+  if (source === 'stream') {
+    const s = settings.streams.find((x) => x.enabled && x.url && !['hls', 'm3u', 'pls'].includes(typeOf(x.url, x.type)));
+    if (!s) return Promise.resolve();
+    return cached(`icy:${s.url}`, ttl, async () => { const song = await readStreamTitle(s.url); if (song?.title) await addTrack(song.title, song.artist, 'stream'); });
+  }
+  if (source !== 'server' || !statusUrl) return Promise.resolve();
+  return cached(`meta:${statusUrl}`, ttl, async () => {
+    try { const song = tidySong(readStatus((await fetchSmall(statusUrl, { timeout: 4000 })).text)); if (song) await addTrack(song.title, song.artist, 'server'); } catch { /* try again later */ }
   });
 };
 
@@ -151,6 +184,44 @@ export const findArt = (title, artist) => findCover(title, artist, async (url) =
     return r.ok ? r.json() : {};
   } finally { clearTimeout(t); }
 });
+
+/** The song on air (if one was logged in the last 20 minutes) and the recent list. */
+export async function nowPlaying(withArt = true) {
+  const recent = await all('SELECT title, artist, created_at FROM c1220_tracks ORDER BY created_at DESC LIMIT 10');
+  let track = recent[0] && Date.now() - new Date(recent[0].created_at) < 20 * 60e3 ? recent[0] : null;
+  if (track && withArt) track = { ...track, art: await findArt(track.title, track.artist) };
+  return { track, recent };
+}
+
+/* ---------- live updates: pages and apps hold one open connection (Server-Sent Events) and are told the moment the song changes ---------- */
+const live = { clients: new Set(), timer: null, sig: null, busy: false };
+const send = (data, only) => { const msg = `event: track\ndata: ${JSON.stringify(data)}\n\n`; (only ? [only] : live.clients).forEach((res) => { try { res.write(msg); } catch { live.clients.delete(res); } }); };
+async function liveTick() {
+  if (live.busy || !live.clients.size) return;
+  live.busy = true;
+  try {
+    await pollMetadata(await getRadio(), 4e3);
+    const np = await nowPlaying(false);
+    const sig = np.track ? `${np.track.title}|${np.track.artist}` : '';
+    if (sig === live.sig) return;
+    live.sig = sig;
+    send(np);                                  // the new title goes out at once…
+    if (np.track) {
+      const art = await findArt(np.track.title, np.track.artist);   // …and the cover follows when it has been found
+      if (art && live.sig === sig) send({ track: { ...np.track, art }, recent: np.recent });
+    }
+  } catch { /* next tick */ } finally { live.busy = false; }
+}
+export async function addLiveClient(req, res) {
+  if (live.clients.size >= 1000) { res.writeHead(503); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+  res.write('retry: 3000\n\n');
+  live.clients.add(res);
+  const beat = setInterval(() => { try { res.write(': keep-alive\n\n'); } catch { /* closed */ } }, 25e3);
+  req.on('close', () => { clearInterval(beat); live.clients.delete(res); if (!live.clients.size) { clearInterval(live.timer); live.timer = null; live.sig = null; } });
+  if (!live.timer) { live.timer = setInterval(liveTick, 5e3); live.timer.unref?.(); }
+  try { await pollMetadata(await getRadio(), 4e3); const np = await nowPlaying(true); live.sig ??= np.track ? `${np.track.title}|${np.track.artist}` : ''; send(np, res); } catch { /* the first tick will follow */ }
+}
 
 /* ---------- schedule ---------- */
 const DAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };

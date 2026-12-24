@@ -28,6 +28,8 @@ const { radioRoutes } = await import('./routes/radio.js');
 const { seedRadio } = await import('./lib/radio.js');
 const { seedLibrary } = await import('./lib/library.js');
 const { appRoutes } = await import('./routes/app.js');
+const { seoRoutes } = await import('./routes/seo.js');
+const seoLib = await import('./lib/seo.js');
 const { blogRoutes } = await import('./routes/blog.js');
 const { adsalesRoutes } = await import('./routes/adsales.js');
 const { startAutoblog } = await import('./lib/autoblog.js');
@@ -41,6 +43,7 @@ radioRoutes(router);
 blogRoutes(router);
 adsalesRoutes(router);
 appRoutes(router);
+seoRoutes(router);
 await ensureSchema();
 await seedRadio();
 await seedProducts();
@@ -87,9 +90,24 @@ const server = http.createServer(async (req, res) => {
       return await m.handler({ req, res, params: m.params, query: url.searchParams });
     }
     if (pathname.startsWith('/uploads/')) { if (sendFile(UPLOAD_DIR(), pathname.slice(9), req, res, 86400)) return; return fail(res, 404, 'Not found'); }
+    const text = (type, body) => { res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' }); res.end(req.method === 'HEAD' ? undefined : body); };
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      if (pathname === '/robots.txt') return text('text/plain; charset=utf-8', await seoLib.robotsTxt(req));
+      if (pathname === '/sitemap.xml') return text('application/xml; charset=utf-8', await seoLib.sitemapXml(req));
+      if (pathname === '/feed.xml') return text('application/rss+xml; charset=utf-8', await seoLib.feedXml(req));
+      if (pathname === '/llms.txt') return text('text/plain; charset=utf-8', await seoLib.llmsTxt(req));
+      if (pathname === '/llms-full.txt') return text('text/plain; charset=utf-8', await seoLib.llmsTxt(req, true));
+    }
     if (sendFile(WEB, pathname, req, res)) return;
-    // single-page app fallback
-    if ((req.method === 'GET' || req.method === 'HEAD') && !path.extname(pathname) && sendFile(WEB, '/index.html', req, res, 0)) return;
+    // single-page app fallback: the page's own title, tags and content are written into the HTML for every address
+    if ((req.method === 'GET' || req.method === 'HEAD') && !path.extname(pathname)) {
+      let html; try { html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8'); } catch { /* not built */ }
+      if (html) {
+        const page = await seoLib.renderPage(html, pathname, req);
+        res.writeHead(page.status, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', Vary: 'User-Agent', ...(page.status === 404 ? { 'X-Robots-Tag': 'noindex' } : {}) });
+        return res.end(req.method === 'HEAD' ? undefined : page.html);
+      }
+    }
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found');
   } catch (e) {
     if (e.status) return fail(res, e.status, e.message);

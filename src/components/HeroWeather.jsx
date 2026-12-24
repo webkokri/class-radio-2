@@ -1,3 +1,4 @@
+import { createGate, onResizeSoon } from '../lib/perf.js';
 import { useEffect, useRef } from 'react';
 import { useLogoWeather } from '../hooks/useLogoWeather.js';
 
@@ -70,7 +71,9 @@ export default function HeroWeather({ front = false }) {
     let frame = 0;
     let last = 0;
     let time = 0;
+    const gate = createGate();
     const paint = (now) => {
+      if (gate(now)) { frame = requestAnimationFrame(paint); return; }
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
       last = now;
       time += dt;
@@ -99,12 +102,12 @@ export default function HeroWeather({ front = false }) {
       if (entry.isIntersecting) frame = requestAnimationFrame(paint);
     });
     watch.observe(canvas);
-    window.addEventListener('resize', size);
+    const offResize = onResizeSoon(size);
     return () => {
       cancelAnimationFrame(frame);
       watch.disconnect();
       theme.disconnect();
-      window.removeEventListener('resize', size);
+      offResize();
     };
   }, [falling, front, skip]);
 

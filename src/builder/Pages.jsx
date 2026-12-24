@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import LogoLoader from '../components/LogoLoader.jsx';
 import NotFound from '../pages/NotFound.jsx';
 import { PageRender } from './Render.jsx';
 import { BUILTIN_PAGES } from './schema.js';
@@ -22,7 +23,6 @@ export function CustomPage({ slug, onBare }) {
       .then((page) => {
         setState({ page, failed: false });
         onBare(page.settings?.layout === 'canvas');
-        document.title = `${page.title} — Classic 1220 AM CFAJ`;
       })
       .catch((e) => e.name !== 'AbortError' && setState({ page: null, failed: true }));
     return () => {
@@ -32,6 +32,6 @@ export function CustomPage({ slug, onBare }) {
   }, [slug, onBare]);
 
   if (state.failed) return BUILTIN_PAGES[slug] ? <BuiltinPage slug={slug} /> : <NotFound />;
-  if (!state.page) return <div className="container" style={{ minHeight: '60vh' }} aria-busy="true" />;
+  if (!state.page) return <LogoLoader />;
   return <PageRender tree={state.page.tree} />;
 }

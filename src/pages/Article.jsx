@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import LogoLoader from '../components/LogoLoader.jsx';
 import { Link, useParams } from 'react-router-dom';
 import Markdown from '../components/Markdown.jsx';
 import { AdSlot } from '../components/Widgets.jsx';
@@ -31,13 +32,12 @@ export default function Article() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('missing'))))
       .then((data) => {
         setState({ data, missing: false });
-        document.title = `${data.article.title} — Classic 1220 AM CFAJ`;
       })
       .catch(() => setState({ data: null, missing: true }));
   }, [slug]);
 
   if (state.missing) return <NotFound />;
-  if (!state.data) return <div className="container" style={{ minHeight: '60vh' }} aria-busy="true" />;
+  if (!state.data) return <LogoLoader />;
   const { article: a, related } = state.data;
   return (
     <>

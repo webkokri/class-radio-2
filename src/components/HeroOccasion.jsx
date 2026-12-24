@@ -1,3 +1,4 @@
+import { createGate, onResizeSoon } from '../lib/perf.js';
 import { useEffect, useRef } from 'react';
 import { useOccasion } from '../hooks/useOccasion.js';
 
@@ -68,6 +69,34 @@ const blob = (ctx, x, y, rx, ry, fill, rot = 0) => {
   ctx.fill();
 };
 
+/* soft round light and a flame, drawn once and re-used every frame (cheaper than a new gradient fill each time) */
+const lights = new Map();
+function lightSprite(color) {
+  if (!lights.has(color)) {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, color); g.addColorStop(1, `${color.slice(0, 7)}00`);
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    lights.set(color, c);
+  }
+  return lights.get(color);
+}
+let flameArt;
+function flameSprite() {
+  if (!flameArt) {
+    flameArt = document.createElement('canvas'); flameArt.width = 28; flameArt.height = 40;
+    const x = flameArt.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 40);
+    g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#ffb400'); g.addColorStop(1, '#ff5a1f');
+    x.fillStyle = g;
+    x.beginPath(); x.moveTo(14, 0); x.quadraticCurveTo(28, 23, 14, 38); x.quadraticCurveTo(0, 23, 14, 0); x.fill();
+  }
+  return flameArt;
+}
+
+const CYCLE = (2 * Math.PI) / 9;       // seconds in one gallop; everything on the sleigh repeats with it, so it can be pre-drawn
+const CYC = 1 / CYCLE;
 function drawReindeer(ctx, x, y0, phase, time, lead) {
   const y = y0 + Math.sin(phase * 2) * 2.2; // the rise and fall of the gallop
 
@@ -159,7 +188,7 @@ function drawReindeer(ctx, x, y0, phase, time, lead) {
 
   // cold breath
   for (let k = 0; k < 3; k += 1) {
-    const f = (time * 1.3 + k / 3 + x * 0.01) % 1;
+    const f = (time * CYC + k / 3 + x * 0.01) % 1;
     ctx.globalAlpha = (1 - f) * 0.4;
     blob(ctx, x + 50 + f * 20, y - 17 - f * 7, 2 + f * 5, 1.600 + f * 4, '#fff');
   }
@@ -168,9 +197,6 @@ function drawReindeer(ctx, x, y0, phase, time, lead) {
 
 function drawSleigh(ctx, time) {
   const gait = time * 9;
-  const halo = radial(ctx, 0, -5, 170, [[0, 'rgba(255, 205, 90, 0.38)'], [1, 'rgba(255, 205, 90, 0)']]);
-  ctx.fillStyle = halo;
-  ctx.fillRect(-190, -160, 380, 320);
 
   // speed streaks and a trail of sparkle
   for (let k = 0; k < 4; k += 1) {
@@ -178,8 +204,8 @@ function drawSleigh(ctx, time) {
     stroke(ctx, -128 - k * 6, -26 + k * 14, -190 - k * 16, -26 + k * 14, '#fff', 1.400);
   }
   for (let k = 0; k < 9; k += 1) {
-    ctx.globalAlpha = (0.9 - k * 0.09) * (0.55 + 0.45 * Math.sin(time * 8 + k * 2));
-    blob(ctx, -126 - k * 12, 4 + Math.sin(time * 5 + k) * 8, 2.800 - k * 0.2, 2.800 - k * 0.2, '#ffe9a3');
+    ctx.globalAlpha = (0.9 - k * 0.09) * (0.55 + 0.45 * Math.sin(time * 9 + k * 2));
+    blob(ctx, -126 - k * 12, 4 + Math.sin(time * 9 + k * 0.7) * 8, 2.800 - k * 0.2, 2.800 - k * 0.2, '#ffe9a3');
   }
   ctx.globalAlpha = 1;
 
@@ -191,13 +217,13 @@ function drawSleigh(ctx, time) {
   xs.forEach((x) => {
     ctx.beginPath();
     ctx.moveTo(-48, -16);
-    ctx.quadraticCurveTo((x - 48) / 2 - 20, -8 + Math.sin(time * 6) * 2, x + 14, -25);
+    ctx.quadraticCurveTo((x - 48) / 2 - 20, -8 + Math.sin(time * 9) * 2, x + 14, -25);
     ctx.stroke();
   });
 
   // snow thrown up behind the runners
   for (let k = 0; k < 6; k += 1) {
-    const f = (time * 1.8 + k / 6) % 1;
+    const f = (time * 2 * CYC + k / 6) % 1;
     ctx.globalAlpha = (1 - f) * 0.55;
     blob(ctx, -120 - f * 46, 15 - f * 9, 1.600 + f * 4.500, 1.200 + f * 3, '#fff');
   }
@@ -316,11 +342,46 @@ function loadSleighPhoto() {
   img.src = '/occasions/sleigh.png';
   sleighPhoto.img = img;
 }
+/* The drawing is expensive (three shaded reindeer and a sleigh), so one gallop cycle is drawn once, a few frames at a time while
+   the browser is idle, into a sprite sheet. After that each animation frame is a single drawImage. Until it is ready the
+   sleigh is drawn live as before. */
+const BOX = { x: -260, y: -100, w: 470, h: 132 };
+const SHEET = { n: 36, cols: 6, scale: 1.25, canvas: null, built: 0, halo: null };
+function sheetStep() {
+  if (SHEET.built >= SHEET.n) return;
+  const fw = Math.round(BOX.w * SHEET.scale); const fh = Math.round(BOX.h * SHEET.scale);
+  if (!SHEET.canvas) {
+    SHEET.canvas = document.createElement('canvas');
+    SHEET.canvas.width = fw * SHEET.cols; SHEET.canvas.height = fh * Math.ceil(SHEET.n / SHEET.cols);
+  }
+  const c = SHEET.canvas.getContext('2d');
+  for (let k = 0; k < 4 && SHEET.built < SHEET.n; k += 1, SHEET.built += 1) {
+    const f = SHEET.built;
+    c.setTransform(SHEET.scale, 0, 0, SHEET.scale, (f % SHEET.cols) * fw - BOX.x * SHEET.scale, Math.floor(f / SHEET.cols) * fh - BOX.y * SHEET.scale);
+    drawSleigh(c, (f / SHEET.n) * CYCLE);
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  (window.requestIdleCallback || ((fn) => setTimeout(fn, 60)))(sheetStep);
+}
 function paintSleigh(ctx, time) {
   if (sleighPhoto.ready) {
     const { img } = sleighPhoto;
     const w = 240;
     ctx.drawImage(img, -w / 2, (-w * (img.naturalHeight / img.naturalWidth)) / 2, w, w * (img.naturalHeight / img.naturalWidth));
+    return;
+  }
+  if (!SHEET.halo) { // a warm glow around the sleigh, drawn once
+    SHEET.halo = document.createElement('canvas'); SHEET.halo.width = 190; SHEET.halo.height = 160;
+    const h = SHEET.halo.getContext('2d');
+    h.fillStyle = radial(h, 95, 80, 85, [[0, 'rgba(255, 205, 90, 0.38)'], [1, 'rgba(255, 205, 90, 0)']]);
+    h.fillRect(0, 0, 190, 160);
+    (window.requestIdleCallback || ((fn) => setTimeout(fn, 60)))(sheetStep);
+  }
+  ctx.drawImage(SHEET.halo, -190, -160, 380, 320);
+  if (SHEET.built >= SHEET.n) {
+    const fw = Math.round(BOX.w * SHEET.scale); const fh = Math.round(BOX.h * SHEET.scale);
+    const f = Math.floor(((time % CYCLE) / CYCLE) * SHEET.n) % SHEET.n;
+    ctx.drawImage(SHEET.canvas, (f % SHEET.cols) * fw, Math.floor(f / SHEET.cols) * fh, fw, fh, BOX.x, BOX.y, BOX.w, BOX.h);
   } else drawSleigh(ctx, time);
 }
 
@@ -443,7 +504,9 @@ export default function HeroOccasion({ front = false }) {
     let frame = 0;
     let last = 0;
     let time = 0;
+    const gate = createGate();
     const paint = (now) => {
+      if (gate(now)) { frame = requestAnimationFrame(paint); return; }
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
       last = now;
       time += dt;
@@ -455,11 +518,7 @@ export default function HeroOccasion({ front = false }) {
           const cx = W * (k ? 0.82 : 0.16);
           const cy = H * (k ? 0.7 : 0.3);
           const r = H * (0.75 + 0.08 * Math.sin(time * 0.9 + k * 2));
-          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-          g.addColorStop(0, `${c}${k ? '3a' : '4a'}`);
-          g.addColorStop(1, `${c}00`);
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(lightSprite(`${c}${k ? '3a' : '4a'}`), cx - r, cy - r, r * 2, r * 2);
         });
         // a row of clay lamps along the bottom, flames flickering
         if (occasion.diyas) {
@@ -467,11 +526,7 @@ export default function HeroOccasion({ front = false }) {
           for (let x = gap / 2, n = 0; x < W; x += gap, n += 1) {
             const y = H - 24;
             const flick = 1 + 0.18 * Math.sin(time * 9 + n * 2.3) + 0.1 * Math.sin(time * 14 + n);
-            const halo = ctx.createRadialGradient(x, y - 10, 0, x, y - 10, 46 * flick);
-            halo.addColorStop(0, 'rgba(255, 190, 70, 0.55)');
-            halo.addColorStop(1, 'rgba(255, 190, 70, 0)');
-            ctx.fillStyle = halo;
-            ctx.fillRect(x - 60, y - 70, 120, 100);
+            ctx.drawImage(lightSprite('#ffbe468c'), x - 46 * flick, y - 10 - 46 * flick, 92 * flick, 92 * flick);
             ctx.fillStyle = '#b5651d'; // the clay bowl
             ctx.beginPath();
             ctx.moveTo(x - 17, y - 5);
@@ -485,16 +540,7 @@ export default function HeroOccasion({ front = false }) {
             ctx.quadraticCurveTo(x, y - 1, x + 17, y - 5);
             ctx.stroke();
             const h = 17 * flick; // the flame
-            const flame = ctx.createLinearGradient(0, y - 5 - h, 0, y - 5);
-            flame.addColorStop(0, '#fff3b0');
-            flame.addColorStop(0.5, '#ffb400');
-            flame.addColorStop(1, '#ff5a1f');
-            ctx.fillStyle = flame;
-            ctx.beginPath();
-            ctx.moveTo(x, y - 5 - h);
-            ctx.quadraticCurveTo(x + 7, y - 12, x, y - 4);
-            ctx.quadraticCurveTo(x - 7, y - 12, x, y - 5 - h);
-            ctx.fill();
+            { const fw = 28 * ((h + 1) / 40) * 1.1; ctx.drawImage(flameSprite(), x - fw / 2, y - 5 - h, fw, h + 1); }
           }
         }
         // fountains (anars) that spray sparks up from the ground, each for a few seconds in turn
@@ -695,11 +741,11 @@ export default function HeroOccasion({ front = false }) {
       if (entry.isIntersecting) frame = requestAnimationFrame(paint);
     });
     watch.observe(canvas);
-    window.addEventListener('resize', size);
+    const offResize = onResizeSoon(size);
     return () => {
       cancelAnimationFrame(frame);
       watch.disconnect();
-      window.removeEventListener('resize', size);
+      offResize();
       host.removeEventListener('pointermove', onMove);
       host.removeEventListener('click', onClick);
     };

@@ -43,6 +43,9 @@ export function appRoutes(r) {
     send(c.res, 200, { ...s, ads, schedule: _slots.filter((x) => Number(x.active)).map((x) => ({ ...slim(x), days: x.days.split(',').filter((d) => d !== '').map(Number) })), app: { platform: c.app.platform, name: c.app.name }, occasionsOff: await getSetting('occasions_off', []) });
   });
 
+  // open connection that announces each song change instantly (Server-Sent Events: `event: track`, data = { track, recent })
+  app.get('/api/app/v1/live', async (c) => { await radio.addLiveClient(c.req, c.res); });
+
   app.get('/api/app/v1/now-playing', async (c) => { const { _slots, ...s } = await snapshot(); send(c.res, 200, { onAir: s.onAir, upNext: s.upNext, track: s.track, recent: s.recent, serverTime: s.serverTime }); });
 
   app.get('/api/app/v1/schedule', async (c) => {

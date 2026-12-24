@@ -7,6 +7,7 @@
   "endpoints": {
     "config": "GET /api/app/v1/config",
     "nowPlaying": "GET /api/app/v1/now-playing",
+    "liveSongChanges": "GET /api/app/v1/live  (Server-Sent Events, event: track)",
     "schedule": "GET /api/app/v1/schedule",
     "articles": "GET /api/app/v1/articles?category=&limit=",
     "article": "GET /api/app/v1/articles/{slug}",

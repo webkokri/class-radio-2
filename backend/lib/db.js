@@ -32,7 +32,14 @@ async function connect() {
 
 export const all = async (sql, args) => (await connect()).all(sql, args);
 export const one = async (sql, args) => (await all(sql, args))[0] ?? null;
-export const run = async (sql, args) => (await connect()).run(sql, args);
+// listeners told which table was written (the SEO engine uses this to refresh pages the moment Studio saves)
+export const writeHooks = new Set();
+export const run = async (sql, args) => {
+  const r = await (await connect()).run(sql, args);
+  const m = /^\s*(?:INSERT\s+(?:OR\s+\w+\s+)?INTO|UPDATE|DELETE\s+FROM)\s+(c1220_\w+)/i.exec(sql);
+  if (m) for (const fn of writeHooks) { try { fn(m[1]); } catch { /* ignore */ } }
+  return r;
+};
 export const uuid = randomUUID;
 export const now = () => new Date().toISOString();
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HERO_SLIDES, STATION } from '../data/station.js';
+import { HERO_SLIDES, STATION, getShow } from '../data/station.js';
 import { usePlayer } from '../context/PlayerContext.jsx';
 import { clock12, useRadio } from '../lib/radio.js';
 import { Equalizer, PauseIcon, PlayIcon } from './ui.jsx';
@@ -74,7 +74,7 @@ export default function Hero({
   pill = 'LIVE ON 1220 AM · ST. CATHARINES · NIAGARA', chipDial = 'On your dial at 1220 AM', chipTuneIn = 'Listen on TuneIn',
   chipStream = 'Stream online', chipSchedule = 'Full schedule',
 }) {
-  const { playing, toggle, error } = usePlayer();
+  const { playing, toggle, error, current } = usePlayer();
   const radio = useRadio();
   // from the Studio schedule when there is a backend, otherwise the text set under Station details
   const on = radio?.onAir;
@@ -82,6 +82,8 @@ export default function Hero({
     ? { show: on?.show || 'Classic Hits', host: on?.host, time: on ? `${clock12(on.start)} – ${clock12(on.end)}` : 'The best of the 60’s, 70’s and 80’s' }
     : STATION.nowPlaying;
   const art = radio?.track?.art || '';
+  // the record always carries a picture: podcast image, else the song's cover, else the show on air, else the station logo
+  const diskArt = (current?.kind === 'episode' && current.image) || art || (on?.slug && getShow(on.slug)?.image) || STATION.logo;
   const song = radio ? (radio.track ? [radio.track.title, radio.track.artist].filter(Boolean).join(' — ') : '') : '';
 
   return (
@@ -102,6 +104,9 @@ export default function Hero({
         <HeroSlider />
 
         <div className="player card">
+          <button type="button" className={`player__disc ${playing ? 'is-playing' : ''}`} onClick={toggle} aria-label={playing ? 'Pause live stream' : 'Play live stream'}>
+            <span className="player__disc-spin" style={{ '--art': `url("${diskArt}")` }} />
+          </button>
           <div className="player__dial">
             <div className={`player__ring ${playing ? '' : 'is-paused'}`} aria-hidden="true" />
             <div className="player__inner" style={art ? { backgroundImage: `url("${art}")` } : undefined}>

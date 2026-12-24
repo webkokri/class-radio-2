@@ -7,9 +7,19 @@ import { applyAdvertise } from './data/advertise.js';
 import { applyLive } from './data/live.js';
 import { setPublishedPages } from './builder/registry.js';
 import { setDisabledOccasions } from './data/occasions.js';
+import { syncSeo, watchSeo } from './lib/seoSync.js';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
-const mount = (App) =>
+// the animated-logo splash (in index.html) stays until the app has painted, then fades out
+function hideSplash() {
+  const el = document.getElementById('splash');
+  if (!el) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+    el.classList.add('is-done');
+    setTimeout(() => el.remove(), 600);
+  }, 250)));
+}
+const mount = (App) => {
   root.render(
     <React.StrictMode>
       <BrowserRouter>
@@ -17,6 +27,8 @@ const mount = (App) =>
       </BrowserRouter>
     </React.StrictMode>,
   );
+  hideSplash();
+};
 
 async function start() {
   // The Studio CMS is a separate bundle with its own styles.
@@ -34,6 +46,7 @@ async function start() {
     setDisabledOccasions(data.occasionsOff || []);
   }
   await import('./styles/global.css');
+  syncSeo(); watchSeo();
   mount((await import('./App.jsx')).default);
 }
 

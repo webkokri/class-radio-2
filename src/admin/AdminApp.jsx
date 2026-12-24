@@ -12,6 +12,7 @@ import './admin.css';
 const PageBuilder = lazy(() => import('./PageBuilder.jsx'));
 const PagesList = lazy(() => import('./PagesList.jsx'));
 const AutoBlog = lazy(() => import('./AutoBlog.jsx'));
+const Seo = lazy(() => import('./Seo.jsx'));
 
 const I = ({ d }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const NAV = [
@@ -32,6 +33,7 @@ const NAV = [
   ['/admin/campaigns', 'Ad campaigns', 'M3 5h18v14H3zM7 15l3-6 3 6M8 13h4M16 9v6'],
   ['/admin/pages', 'Page editor', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
   ['/admin/content', 'Site content', 'M3 5h18v6H3zM3 15h8v4H3zM15 15h6v4h-6z'],
+  ['/admin/seo', 'SEO & discovery', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.300-4.300'],
   ['/admin/media', 'Media', 'M3 5h18v14H3zM8 11l3 3 2-2 4 4M8.5 9.5h.01'],
   ['/admin/leads', 'Enquiries', 'M3 6h18v12H3zM3 7l9 7 9-7', false, 'unread'],
   ['/admin/subscribers', 'Subscribers', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6'],
@@ -116,6 +118,7 @@ function Shell() {
           <Route index element={<Dashboard admin={admin} />} />
           <Route path="content" element={<ContentList />} />
           <Route path="content/:key" element={<ContentEdit />} />
+          <Route path="seo" element={<Suspense fallback={null}><Seo admin={admin} /></Suspense>} />
           <Route path="media" element={<MediaPage />} />
           <Route path="on-air" element={<OnAirDesk />} />
           <Route path="streams" element={<Streams admin={admin} />} />

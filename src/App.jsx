@@ -15,6 +15,7 @@ import { BUILTIN_PAGES } from './builder/schema.js';
 import { hasPublishedPage, slugOf } from './builder/registry.js';
 import './builder/builder.css';
 import { getShow } from './data/station.js';
+import { syncSeo } from './lib/seoSync.js';
 
 const TITLES = {
   '/': 'Hometown Radio · St. Catharines / Niagara',
@@ -40,7 +41,8 @@ function RouteEffects() {
     const path = pathname.replace(/\/$/, '') || '/';
     const show = path.startsWith('/on-air/') ? getShow(path.split('/')[2]) : null;
     const title = show ? show.name : TITLES[path] || (path.startsWith('/news/') ? 'News' : 'Page not found');
-    document.title = `${title} — Classic 1220 AM CFAJ`;
+    document.title = `${title} — Classic 1220 AM CFAJ`;   // instant; the server's exact title replaces it just below
+    syncSeo(pathname);
     if (hash) {
       requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
     } else {

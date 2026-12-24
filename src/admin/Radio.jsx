@@ -143,6 +143,7 @@ export function Streams({ admin }) {
         <Field label="Where song titles come from">
           <select className="ad-input" value={v.metadata.source} onChange={(e) => setV({ ...v, metadata: { ...v.metadata, source: e.target.value } })}>
             <option value="manual">Typed in by staff (On air page)</option>
+            <option value="stream">Read from the live stream itself (recommended)</option>
             <option value="server">Read from the Icecast / Shoutcast server</option>
             <option value="push">Sent by studio software (RadioDJ, RCS, etc.)</option>
           </select>
